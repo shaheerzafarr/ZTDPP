@@ -20,6 +20,10 @@ Notable changes to the ZTDPP dashboard. The backend, AI-Service and decision log
 - History page: the empty state accounts for the date range and offers "Clear filters".
 - Package renamed from `demo-boilerplate-next` 0.0.0 to `ztdpp-frontend` 1.0.0.
 
+### Security
+
+- Cleared the production advisories that failed the CI audit step: Next.js 15.5.29, sharp, follow-redirects, source-map-js; `ws` pinned to ^8.23.1 through `overrides` (used by socket.io-client); zod upgraded to 4.6.7 (`zodValidate` reads `error.issues`; the terms checkbox uses zod 4's `error` option).
+
 ### Removed
 
 - Unused template code: `src/data/*` mock data, `AddEditAppJobModal`, `JobDetailModal`, `PaymentMethodsCard`, `StripeConnectCard`, `InvoiceCard`, `JobsCalendarModal`, `StripeAlertBar`, `TechnicianCard`, `useJobSocketUpdates`, `subscriptionGuard`, `businessAddress`.

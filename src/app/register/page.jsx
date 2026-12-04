@@ -29,7 +29,7 @@ const schema = z
       .regex(/[a-z]/, "Include a lowercase letter")
       .regex(/\d/, "Include a number"),
     confirmPassword: z.string().min(1, "Confirm your password"),
-    terms: z.literal(true, { errorMap: () => ({ message: "You must accept the terms" }) }),
+    terms: z.literal(true, { error: "You must accept the terms" }),
   })
   .refine((d) => d.password === d.confirmPassword, {
     message: "Passwords do not match",
