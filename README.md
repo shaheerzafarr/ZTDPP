@@ -1,4 +1,4 @@
-# ZTDPP ? Frontend Dashboard
+# ZTDPP — Frontend Dashboard
 
 Next.js 15 dashboard for the Zero Trust Digital Provenance Platform.
 
@@ -27,4 +27,4 @@ For a code-based explanation of every major workflow, persistence boundary,
 metadata field, API route, ledger operation, and trust-score response, read the
 [system architecture and end-to-end flows](docs/SYSTEM_ARCHITECTURE_AND_FLOWS.md).
 
-AI integration and trust scoring remain unchanged during this hardening work.
+How the dashboard and the platform evolved: [JOURNEY](docs/JOURNEY.md) and [CHANGELOG](CHANGELOG.md). The full platform history, decisions and SRS traceability live in the backend repository (`ZTDPP-Backend/docs`).

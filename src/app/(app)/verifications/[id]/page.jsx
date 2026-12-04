@@ -89,7 +89,12 @@ export default function VerificationDetailPage() {
           action={<CustomButton onClick={() => router.push("/verifications")}>Back to verifications</CustomButton>}
         />
       ) : (
-        <TrustReport report={report} history={history} manifestLinkBase="/assets/manifest" />
+        <TrustReport
+          report={report}
+          history={history}
+          manifestLinkBase="/assets/manifest"
+          pdfRoute={`verifications/${encodeURIComponent(report.verificationId)}/pdf`}
+        />
       )}
     </div>
   );

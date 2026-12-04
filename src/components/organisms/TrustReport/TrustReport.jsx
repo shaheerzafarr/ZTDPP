@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
-import { AlertOctagon, AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { AlertOctagon, AlertTriangle, CheckCircle2, FileDown, FileJson, Info, Lock } from "lucide-react";
+import { toast } from "sonner";
+import useAxios from "@/interceptor/useAxios";
+import HeatmapOverlay from "@/components/molecules/HeatmapOverlay/HeatmapOverlay";
 import { cn } from "@/lib/utils";
 import SectionCard from "@/components/molecules/SectionCard/SectionCard";
 import TrustGauge, { ScoreBar } from "@/components/molecules/TrustGauge/TrustGauge";
@@ -32,8 +35,10 @@ const severityIcon = {
  * `history` (optional) is the asset lineage { asset, timeline } to draw the
  * provenance chain when a manifest matched.
  */
-export default function TrustReport({ report, history, manifestLinkBase, className }) {
+export default function TrustReport({ report, history, manifestLinkBase, className, previewSrc, pdfRoute }) {
   const [tab, setTab] = useState("signals");
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const { Get } = useAxios();
   if (!report) return null;
 
   const meta = VERDICTS[report.verdict] ?? { label: report.verdict, description: "" };
@@ -47,25 +52,57 @@ export default function TrustReport({ report, history, manifestLinkBase, classNa
   const tabs = [
     { value: "signals", label: "Signals", badge: report.signals?.length || undefined },
     { value: "breakdown", label: "Score breakdown" },
+    ...(aiResult.status === "ok" ? [{ value: "explanation", label: "AI explanation" }] : []),
     { value: "provenance", label: "Provenance" },
     { value: "metadata", label: "Embedded metadata" },
     { value: "raw", label: "Raw JSON" },
   ];
 
+  const safeId = String(report.verificationId).replace(/[^a-zA-Z0-9_-]/g, "_");
+  const saveBlob = (blob, name) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const downloadJson = () =>
+    saveBlob(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }), `verification-${safeId}.json`);
+  const downloadPdf = async () => {
+    setPdfLoading(true);
+    const { response } = await Get({ route: pdfRoute, responseType: "blob", timeout: 60000 });
+    setPdfLoading(false);
+    if (response) {
+      saveBlob(response, `ztdpp-report-${safeId}.pdf`);
+      toast.success("Signed PDF report downloaded");
+    }
+  };
+  const imageSrc =
+    previewSrc ?? (report.thumbnail?.data ? `data:${report.thumbnail.mimeType};base64,${report.thumbnail.data}` : null);
+  const blocked = report.verdict === "untrusted";
+
   return (
     <div className={cn(classes.root, className)}>
-      <div>
-        <button type="button" onClick={() => {
-          const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
-          const link = document.createElement("a"); link.href = url;
-          link.download = "verification-" + report.verificationId.replace(/[^a-zA-Z0-9_-]/g, "_") + ".json";
-          link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }}>Download report JSON</button>
-        {report.provenance?.currentManifestStatus === "revoked" && <p role="alert">The referenced claim is currently revoked. The scores below reflect the original verification time.</p>}
+      <div className={classes.actionsBar}>
+        <button type="button" className={classes.actionButton} onClick={downloadJson}>
+          <FileJson size={15} /> Report JSON
+        </button>
+        {pdfRoute && (
+          <button type="button" className={classes.actionButton} onClick={downloadPdf} disabled={pdfLoading}>
+            <FileDown size={15} /> {pdfLoading ? "Preparing PDF…" : "Signed PDF report"}
+          </button>
+        )}
       </div>
+      {report.provenance?.currentManifestStatus === "revoked" && (
+        <p role="alert" className={classes.alert}>
+          The referenced claim is currently revoked. The scores below reflect the original verification time.
+        </p>
+      )}
       {/* ------------------------------------------------------------ hero */}
       <SectionCard padded={false} className={classes.hero}>
         <div className={classes.heroInner}>
+          {imageSrc && <EvidencePreview src={imageSrc} verdict={report.verdict} />}
           <TrustGauge score={report.trustScore} sublabel={meta.label} />
           <div className={classes.heroText}>
             <div className={classes.badges}>
@@ -155,6 +192,12 @@ export default function TrustReport({ report, history, manifestLinkBase, classNa
                   { label: "Confidence", value: formatPercent(aiResult.confidence, 1) },
                   { label: "Latency", value: aiResult.latencyMs ? `${aiResult.latencyMs} ms` : "—" },
                   { label: "Model version", value: aiResult.modelVersion },
+                  { label: "Architecture", value: aiResult.architecture, hidden: !aiResult.architecture },
+                  {
+                    label: "Decision threshold",
+                    value: typeof aiResult.threshold === "number" ? formatPercent(aiResult.threshold, 1) : null,
+                    hidden: typeof aiResult.threshold !== "number",
+                  },
                   { label: "Error", value: aiResult.error, hidden: !aiResult.error },
                 ]}
               />
@@ -163,6 +206,20 @@ export default function TrustReport({ report, history, manifestLinkBase, classNa
                 {ai.score !== null && ai.score !== undefined ? ` + ${ai.effectiveWeight}% × ${ai.score}` : ""} ={" "}
                 <strong>{report.trustScore}</strong>
               </p>
+            </div>
+          )}
+
+          {tab === "explanation" && (
+            <div className={classes.explanation}>
+              {aiResult.explanation ? (
+                <HeatmapOverlay explanation={aiResult.explanation} imageSrc={imageSrc} blocked={blocked} />
+              ) : (
+                <p className={classes.muted}>
+                  {report.options?.explain
+                    ? "The model service did not return an attribution map for this run."
+                    : "No attribution map was requested for this verification. Enable \"Explain the AI decision\" before verifying to get a Grad-CAM heatmap."}
+                </p>
+              )}
             </div>
           )}
 
@@ -233,6 +290,8 @@ export default function TrustReport({ report, history, manifestLinkBase, classNa
                   and the AI model only.
                 </p>
               )}
+              <C2paCard c2pa={report.c2pa} containerPresent={embedded.c2pa?.containerPresent} />
+              <AttestationCard attestation={report.attestation} />
             </div>
           )}
 
@@ -290,6 +349,87 @@ function WeightCard({ title, score, weight, effective, note }) {
       <ScoreBar score={has ? score : 0} tone={scoreTone(has ? score : null)} />
       {note && <p className={classes.weightNote}>{note}</p>}
     </div>
+  );
+}
+
+/**
+ * The verified image, rendered by verdict (SRS UC-07): untrusted content is
+ * blurred behind a red overlay with a lock until the viewer chooses to reveal
+ * it; suspicious content carries an amber warning.
+ */
+function EvidencePreview({ src, verdict }) {
+  const blocked = verdict === "untrusted";
+  const [revealed, setRevealed] = useState(false);
+  const hidden = blocked && !revealed;
+  return (
+    <figure className={classes.preview} data-verdict={verdict}>
+      <div className={classes.previewFrame}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="Verified image" className={cn(classes.previewImage, hidden && classes.previewBlocked)} />
+        {hidden && (
+          <div className={classes.previewOverlay} role="alert">
+            <Lock size={22} />
+            <strong>Content blocked</strong>
+            <span>Potential synthetic or tampered media</span>
+            <button type="button" onClick={() => setRevealed(true)}>
+              Show anyway
+            </button>
+          </div>
+        )}
+      </div>
+      {verdict === "suspicious" && (
+        <figcaption className={classes.previewWarning}>
+          <AlertTriangle size={14} /> Unverified: treat with caution
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+function C2paCard({ c2pa, containerPresent }) {
+  if (!c2pa && !containerPresent) return null;
+  const state = c2pa?.validationState;
+  const ok = state === "Valid" || state === "Trusted" ? true : state === "Invalid" ? false : null;
+  return (
+    <div className={classes.checksGrid}>
+      <CheckCard
+        title="External C2PA credential"
+        ok={ok}
+        rows={[
+          ["Validator", c2pa?.available ? "c2pa reference implementation" : c2pa?.error ?? "not run"],
+          ["Manifest present", c2pa?.present ?? containerPresent ?? null],
+          ["Validation state", state ?? "—"],
+          ["Issuer", c2pa?.issuer],
+          ["Signed at", c2pa?.signedAt ? formatDateTime(c2pa.signedAt) : null],
+          ["Claim generator", c2pa?.claimGenerator],
+          ["Digital source type", c2pa?.digitalSourceType?.split("/").pop()],
+          ["Failures", c2pa?.failures?.length ? c2pa.failures.join(", ") : null],
+        ]}
+      />
+    </div>
+  );
+}
+
+function AttestationCard({ attestation }) {
+  if (!attestation) return null;
+  return (
+    <>
+      <h4 className={classes.subheading}>Platform attestation</h4>
+      <KeyValueList
+        columns={2}
+        dense
+        items={[
+          { label: "Algorithm", value: attestation.algorithm },
+          { label: "Signer key id", value: <HashChip value={attestation.signerKeyId} head={16} tail={6} /> },
+          { label: "Digest (SHA-256)", value: <HashChip value={attestation.digest} /> },
+          { label: "Signature", value: <HashChip value={attestation.signature} head={16} tail={8} /> },
+        ]}
+      />
+      <p className={classes.muted}>
+        The digest covers {attestation.fields?.join(", ")}. Verify the signature with the platform public key from{" "}
+        <code>GET /api/v1/ledger/public-key</code>. The PDF report carries the same attestation.
+      </p>
+    </>
   );
 }
 

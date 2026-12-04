@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import Link from "next/link";
 import { BrainCircuit, Fingerprint, Link2, ScanSearch, RotateCcw, ShieldCheck } from "lucide-react";
@@ -24,6 +24,20 @@ export default function VerifyPage() {
   const [progress, setProgress] = useState(0);
   const [report, setReport] = useState(null);
   const [history, setHistory] = useState(null);
+  const [explain, setExplain] = useState(true);
+  const [retainThumbnail, setRetainThumbnail] = useState(false);
+  const [previewSrc, setPreviewSrc] = useState(null);
+
+  // Local preview for the heatmap overlay; it never leaves the browser.
+  useEffect(() => {
+    if (!file || !file.type?.startsWith("image/")) {
+      setPreviewSrc(null);
+      return undefined;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   const runVerification = async () => {
     if (!file) return;
@@ -37,7 +51,11 @@ export default function VerifyPage() {
 
     const { response } = await Post({
       route: "verifications",
-      params: manifestId.trim() ? { manifestId: manifestId.trim() } : undefined,
+      params: {
+        ...(manifestId.trim() ? { manifestId: manifestId.trim() } : {}),
+        explain: String(explain),
+        retainThumbnail: String(retainThumbnail),
+      },
       data: form,
       headers: { "Content-Type": "multipart/form-data" },
       timeout: 120000,
@@ -87,7 +105,7 @@ export default function VerifyPage() {
       {!report && (
         <SectionCard
           title="Start a verification"
-          description="Your image is processed in memory to produce an evidence report. The uploaded file is not retained."
+          description="Your image is processed in memory to produce an evidence report. The uploaded file is not retained unless you opt in to a thumbnail."
         >
           <div className={classes.uploadGrid}>
             <div>
@@ -96,6 +114,22 @@ export default function VerifyPage() {
               <input id="manifest-reference" value={manifestId} onChange={e => setManifestId(e.target.value)}
                 maxLength={100} disabled={loading} placeholder="urn:ztdpp:manifest:..." className={classes.manifestInput} />
               <p className={classes.inputHint}>Use the publisher&apos;s manifest reference when multiple claims exist for the same image.</p>
+              <div className={classes.options}>
+                <label className={classes.option}>
+                  <input type="checkbox" checked={explain} onChange={(e) => setExplain(e.target.checked)} disabled={loading} />
+                  <span>
+                    <strong>Explain the AI decision</strong>
+                    Return a Grad-CAM heatmap of the regions that drove the model. Adds about a second.
+                  </span>
+                </label>
+                <label className={classes.option}>
+                  <input type="checkbox" checked={retainThumbnail} onChange={(e) => setRetainThumbnail(e.target.checked)} disabled={loading} />
+                  <span>
+                    <strong>Keep a thumbnail with the report</strong>
+                    Stores a 320 px JPEG so the heatmap and PDF show the picture later. Off by default: otherwise no image content is stored.
+                  </span>
+                </label>
+              </div>
             </div>
             <div className={classes.side}>
               <div className={classes.pipelineLabel}>Evidence pipeline</div>
@@ -136,7 +170,13 @@ export default function VerifyPage() {
               Permanent link
             </Link>
           </div>
-          <TrustReport report={report} history={history} manifestLinkBase="/assets/manifest" />
+          <TrustReport
+            report={report}
+            history={history}
+            manifestLinkBase="/assets/manifest"
+            previewSrc={previewSrc}
+            pdfRoute={`verifications/${encodeURIComponent(report.verificationId)}/pdf`}
+          />
         </>
       )}
     </div>

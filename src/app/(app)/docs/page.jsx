@@ -29,6 +29,7 @@ const TOC = [
   { id: "edit", label: "Register an edit" },
   { id: "lookup", label: "Lookup & history" },
   { id: "verify", label: "Verify" },
+  { id: "evidence", label: "Explanations, C2PA & PDF" },
   { id: "trust-score", label: "Trust score explained" },
   { id: "ledger", label: "Ledger & proofs" },
   { id: "errors", label: "Error format" },
@@ -186,8 +187,32 @@ const CURL_VERIFY = `curl -X POST ${BASE}/verify \\
   -H "x-api-key: $ZTDPP_API_KEY" \\
   -F "file=@suspect.jpg"
 
-# Fetch the same report later
-curl ${BASE}/verify/<verificationId> -H "x-api-key: $ZTDPP_API_KEY"`;
+# Ask for a Grad-CAM explanation and keep a 320 px thumbnail (both off by default for the API)
+curl -X POST "${BASE}/verify?explain=true&retainThumbnail=true"   -H "x-api-key: $ZTDPP_API_KEY"   -F "file=@suspect.jpg"
+
+# Fetch the same report later, as JSON or as the signed PDF
+curl ${BASE}/verify/<verificationId> -H "x-api-key: $ZTDPP_API_KEY"
+curl ${BASE}/verify/<verificationId>/pdf -H "x-api-key: $ZTDPP_API_KEY" -o report.pdf`;
+
+const VERIFY_ATTESTATION = `// Every report (JSON and PDF) carries a platform attestation
+"attestation": {
+  "algorithm": "Ed25519",
+  "fields": ["verificationId", "createdAt", "contentHash", "trustScore", "verdict", ...],
+  "attested": { "verificationId": "...", "verdict": "suspicious", ... },
+  "digest": "sha256 of the attested object as JSON with sorted keys (hex)",
+  "signature": "base64 Ed25519 signature over the hex digest",
+  "signerKeyId": "matches GET /ledger/public-key"
+}
+
+// Node: check it
+import { createHash, createPublicKey, verify } from "node:crypto";
+const canonical = (v) => Array.isArray(v) ? "[" + v.map(canonical).join(",") + "]"
+  : v && typeof v === "object" ? "{" + Object.keys(v).sort().filter(k => v[k] !== undefined)
+      .map(k => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}"
+  : JSON.stringify(v);
+const digest = createHash("sha256").update(canonical(report.attestation.attested)).digest("hex");
+const ok = digest === report.attestation.digest && verify(null, Buffer.from(digest),
+  createPublicKey(publicKeyPem), Buffer.from(report.attestation.signature, "base64"));`;
 
 const NODE_VERIFY = `const form = new FormData();
 form.append("file", fileBlob, "suspect.jpg");
@@ -632,13 +657,55 @@ export default function DocsPage() {
               </li>
               <li>
                 <code>provenance.match = near</code> means the bytes differ from a registered manifest but the picture
-                looks the same: re-encoding, resizing or tampering after registration.
+                looks the same: re-encoding, resizing or tampering after registration. Because those bytes were never
+                signed, the verdict is capped at <code>suspicious</code>; compare the upload with the registered original.
               </li>
               <li>
                 <code>checks.signature</code> and <code>checks.ledger</code> are re-computed at verification time, not
                 read from the database.
               </li>
             </ul>
+          </Section>
+
+          {/* ---------------------------------------------------- evidence */}
+          <Section id="evidence" title="Explanations, C2PA & PDF reports">
+            <h3>AI explanation (Grad-CAM)</h3>
+            <p>
+              Add <code>?explain=true</code> to <code>POST /verify</code> (the dashboard does this by default). The report
+              then contains <code>ai.explanation</code>: a 16×16 grid of values in 0–1 (<code>values</code>), the part of
+              the image the model analysed as fractions of width and height (<code>region</code>) and the decision it
+              explains (<code>target</code>). Overlay the grid on your copy of the image. ZTDPP stores numbers, not pixels.
+              It shows where the model looked, not proof of manipulation, and adds about one second per image on CPU.
+            </p>
+            <h3>Thumbnails are opt-in</h3>
+            <p>
+              By default no image content is stored: only hashes, metadata and scores. Pass{" "}
+              <code>?retainThumbnail=true</code> to keep a 320 px JPEG with the report so the heatmap and PDF can show it
+              later.
+            </p>
+            <h3>External C2PA credentials</h3>
+            <p>
+              When an upload carries a C2PA manifest from another tool (camera, Photoshop, an AI generator), it is
+              validated with the C2PA reference implementation and returned as <code>c2pa</code>:{" "}
+              <code>validationState</code> (<em>Valid</em>, <em>Trusted</em> or <em>Invalid</em>), issuer, claim
+              generator, digital source type and failure codes. A valid credential raises the metadata score; a credential
+              declaring <code>trainedAlgorithmicMedia</code> classifies the image as AI-generated even if the pixel model
+              misses it; a broken credential makes an unregistered image <code>untrusted</code>.
+            </p>
+            <h3>Signed PDF report</h3>
+            <p>
+              <code>GET /verify/:verificationId/pdf</code> returns a forensic report with the verdict, score breakdown,
+              signals, model output, heatmap and provenance checks. The response headers{" "}
+              <code>X-Report-Digest</code>, <code>X-Report-Signature</code> and <code>X-Report-Signer-Key-Id</code> repeat
+              the attestation, which you can check without parsing the PDF:
+            </p>
+            <CodeBlock language="javascript" title="attestation" code={VERIFY_ATTESTATION} maxHeight={420} />
+            <h3>Analytics</h3>
+            <p>
+              Signed-in users can call <code>GET /verifications/stats?from=YYYY-MM-DD&amp;to=YYYY-MM-DD</code> for totals,
+              verdict breakdown, average trust score, average processing and model latency and a daily series; add <code>&amp;apiKeyId=</code> for one of your keys. Per-key
+              request history is at <code>GET /api-keys/:id/usage?days=30</code>.
+            </p>
           </Section>
 
           {/* ---------------------------------------------------- trust score */}
@@ -772,8 +839,10 @@ export default function DocsPage() {
               </div>
             </div>
             <p>
-              Hard rule: a failed signature or ledger proof can never yield <code>trusted</code>; the verdict is downgraded
-              to <code>suspicious</code> even if the number qualifies.
+              Hard rules: a failed signature or ledger proof can never yield <code>trusted</code>; the verdict is downgraded
+              to <code>suspicious</code> even if the number qualifies. Content with no ZTDPP provenance record is capped at{" "}
+              <code>suspicious</code> whatever the score or the configured weights, and says so with a{" "}
+              <em>verdict_capped_without_provenance</em> signal: without a signed claim nothing has been attested.
             </p>
 
             <h3>When the AI model is unavailable</h3>

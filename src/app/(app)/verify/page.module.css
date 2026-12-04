@@ -85,3 +85,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+.options { display: flex; flex-direction: column; gap: var(--s-2, 8px); margin-top: var(--s-4, 16px); }
+.option { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-sm, 13px); color: var(--muted-foreground); cursor: pointer; }
+.option input { margin-top: 3px; }
+.option strong { display: block; color: var(--foreground); font-weight: 600; }

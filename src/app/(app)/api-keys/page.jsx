@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, KeyRound, MoreVertical, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/molecules/PageHeader/PageHeader";
@@ -19,7 +20,7 @@ import HashChip from "@/components/molecules/HashChip/HashChip";
 import CodeBlock from "@/components/molecules/CodeBlock/CodeBlock";
 import useAxios from "@/interceptor/useAxios";
 import { extractItems, extractTotalRecords } from "@/resources/utils/apiResponse";
-import { API_SCOPES } from "@/resources/constants/ztdpp";
+import { API_SCOPES, VERDICTS } from "@/resources/constants/ztdpp";
 import { formatDateTime, formatNumber, timeAgo } from "@/resources/utils/helper";
 import shared from "@/styles/shared.module.css";
 import classes from "./page.module.css";
@@ -37,6 +38,7 @@ export default function ApiKeysPage() {
   const [revealed, setRevealed] = useState(null);
   const [confirm, setConfirm] = useState(null); // { type: 'revoke'|'rotate', key }
   const [busy, setBusy] = useState(false);
+  const [usageKey, setUsageKey] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -134,6 +136,10 @@ export default function ApiKeysPage() {
           value={row.data}
           items={[
             {
+              label: "View usage",
+              onClick: ({ value }) => setUsageKey(value),
+            },
+            {
               label: "Rotate key",
               disabled: row.data.status !== "active",
               onClick: ({ value }) => setConfirm({ type: "rotate", key: value }),
@@ -203,6 +209,8 @@ export default function ApiKeysPage() {
       <CreateKeyModal show={showCreate} setShow={setShowCreate} onCreated={handleCreated} />
 
       <RevealKeyModal data={revealed} onClose={() => setRevealed(null)} />
+
+      <KeyUsageModal apiKey={usageKey} onClose={() => setUsageKey(null)} />
 
       <AreYouSure
         show={Boolean(confirm)}
@@ -322,6 +330,96 @@ function RevealKeyModal({ data, onClose }) {
       <div className={shared.formActions}>
         <CustomButton onClick={onClose}>I have saved the key</CustomButton>
       </div>
+    </Modal>
+  );
+}
+
+const EVENT_LABELS = { register: "Registrations", edit: "Edits", verify: "Verifications", lookup: "Lookups" };
+
+/** 30-day request history of one key (GET /api-keys/:id/usage). */
+function KeyUsageModal({ apiKey, onClose }) {
+  const { Get } = useAxios();
+  const [rows, setRows] = useState(null);
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    if (!apiKey) return;
+    setRows(null);
+    setStats(null);
+    const since = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+    Promise.all([
+      Get({ route: `api-keys/${apiKey._id}/usage`, params: { days: 30 }, showAlert: false }),
+      Get({ route: "verifications/stats", params: { apiKeyId: apiKey._id, from: since }, showAlert: false }),
+    ]).then(([usage, verdicts]) => {
+      setRows(Array.isArray(usage.response?.data) ? usage.response.data : []);
+      setStats(verdicts.response?.data ?? null);
+    });
+  }, [apiKey]);
+
+  const { series, totals } = useMemo(() => {
+    const byDay = new Map();
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+      byDay.set(d, { day: d.slice(5), requests: 0, errors: 0, events: {} });
+    }
+    const sum = { requests: 0, errors: 0, events: {} };
+    for (const row of rows ?? []) {
+      const bucket = byDay.get(row.day);
+      if (!bucket) continue;
+      bucket.requests += row.count;
+      bucket.errors += row.errors ?? 0;
+      bucket.events[row.event] = (bucket.events[row.event] ?? 0) + row.count;
+      sum.requests += row.count;
+      sum.errors += row.errors ?? 0;
+      sum.events[row.event] = (sum.events[row.event] ?? 0) + row.count;
+    }
+    return { series: [...byDay.values()], totals: sum };
+  }, [rows]);
+
+  if (!apiKey) return null;
+  return (
+    <Modal show setShow={onClose} title={`Usage: ${apiKey.name}`} size="large">
+      {rows === null ? (
+        <p className={shared.muted}>Loading…</p>
+      ) : (
+        <>
+          <p className={shared.muted}>
+            Requests per day, last 30 days · {formatNumber(totals.requests)} requests, {formatNumber(totals.errors)} errors
+            {Object.keys(totals.events).length
+              ? ` · ${Object.entries(totals.events)
+                  .map(([e, n]) => `${EVENT_LABELS[e] ?? e} ${formatNumber(n)}`)
+                  .join(", ")}`
+              : ""}
+          </p>
+          <div className={shared.chartWrap}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} barCategoryGap={2}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 24% 92%)" vertical={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} interval={4} />
+                <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
+                <Tooltip
+                  cursor={{ fill: "hsl(214 24% 92% / 0.5)" }}
+                  contentStyle={{ borderRadius: 10, fontSize: 12 }}
+                  formatter={(value, _name, item) => [
+                    `${value} (${item.payload.errors} errors)`,
+                    "Requests",
+                  ]}
+                />
+                <Bar dataKey="requests" name="Requests" fill="hsl(175 84% 32%)" radius={[4, 4, 0, 0]} maxBarSize={18} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          {stats?.total ? (
+            <p className={shared.muted}>
+              Verifications with this key: {formatNumber(stats.total)} ·{" "}
+              {Object.entries(VERDICTS)
+                .map(([key, meta]) => `${meta.label} ${stats.verdicts?.[key] ?? 0}`)
+                .join(" · ")}
+              {stats.averageProcessingMs != null ? ` · average ${Math.round(stats.averageProcessingMs)} ms` : ""}
+            </p>
+          ) : null}
+        </>
+      )}
     </Modal>
   );
 }

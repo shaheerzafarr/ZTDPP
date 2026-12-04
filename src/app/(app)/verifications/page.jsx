@@ -172,13 +172,36 @@ export default function VerificationsPage() {
       {!loading && items.length === 0 ? (
         <EmptyState
           icon={<ScanSearch size={22} />}
-          title={verdict || match ? "No verifications match these filters" : "No verifications yet"}
+          title={
+            from || to
+              ? "No records in the selected date range"
+              : verdict || match
+                ? "No verifications match these filters"
+                : "No verifications yet"
+          }
           description={
-            verdict || match
-              ? "Try clearing the filters to see every report."
+            from || to || verdict || match
+              ? "Widen the date range or clear the filters to see every report."
               : "Upload an image to get your first trust report, or call POST /verify with an API key."
           }
-          action={<CustomButton onClick={() => router.push("/verify")}>Verify an image</CustomButton>}
+          action={
+            from || to || verdict || match ? (
+              <CustomButton
+                variant="outline"
+                onClick={() => {
+                  setFrom("");
+                  setTo("");
+                  setVerdict("");
+                  setMatch("");
+                  setPage(1);
+                }}
+              >
+                Clear filters
+              </CustomButton>
+            ) : (
+              <CustomButton onClick={() => router.push("/verify")}>Verify an image</CustomButton>
+            )
+          }
         />
       ) : (
         <AppTable

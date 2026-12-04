@@ -322,3 +322,35 @@
     grid-template-columns: 1fr;
   }
 }
+
+.actionsBar { display: flex; flex-wrap: wrap; gap: var(--s-2, 8px); justify-content: flex-end; }
+.actionButton {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--card); color: var(--foreground);
+  font-size: var(--fs-sm, 13px); cursor: pointer;
+}
+.actionButton:disabled { opacity: 0.6; cursor: progress; }
+.alert { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--warning-border); background: var(--warning-bg); color: var(--warning); }
+.explanation { display: flex; flex-direction: column; gap: var(--s-3, 12px); }
+
+.preview { margin: 0; flex: 0 0 auto; width: 180px; display: flex; flex-direction: column; gap: 6px; }
+.previewFrame { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--card); }
+.preview[data-verdict="untrusted"] .previewFrame { border-color: var(--danger); }
+.preview[data-verdict="suspicious"] .previewFrame { border-color: var(--warning); }
+.previewImage { display: block; width: 100%; height: 180px; object-fit: cover; }
+/* SRS UC-07: blocked media is blurred and not interactive until revealed. */
+.previewBlocked { filter: blur(12px); pointer-events: none; user-select: none; }
+.previewOverlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 10px; text-align: center; color: #fff; background: rgba(185, 28, 28, 0.55); font-size: 12px;
+}
+.previewOverlay strong { font-size: 13px; }
+.previewOverlay button {
+  margin-top: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.7);
+  background: rgba(17,24,39,0.35); color: #fff; font-size: 11px; cursor: pointer;
+}
+.previewWarning { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--warning); }
+@media (max-width: 720px) { .preview { width: 100%; } .previewImage { height: 220px; } }
+.heroInner:has(> .preview) { grid-template-columns: auto auto minmax(0, 1fr); }
+@media (max-width: 1100px) { .heroInner:has(> .preview) { grid-template-columns: auto minmax(0, 1fr); } .heroInner > .preview { grid-column: 1 / -1; width: 100%; max-width: 320px; } }
+@media (max-width: 860px) { .heroInner:has(> .preview) { grid-template-columns: 1fr; } }

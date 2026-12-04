@@ -78,3 +78,21 @@
   .systemStrip { align-items: flex-start; flex-direction: column; }
   .systemSignals { justify-content: flex-start; gap: var(--s10); }
 }
+
+.outcomes { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-6, 24px); align-items: start; }
+@media (max-width: 900px) { .outcomes { grid-template-columns: 1fr; } }
+.verdictList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.verdictRow { display: grid; grid-template-columns: 120px 1fr 80px; align-items: center; gap: 12px; font-size: var(--fs-sm, 13px); }
+.verdictLabel { color: var(--foreground); }
+.verdictTrack { height: 10px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.verdictFill { display: block; height: 100%; border-radius: 4px; background: var(--muted-foreground); }
+.verdictFill[data-tone="success"] { background: var(--success); }
+.verdictFill[data-tone="info"] { background: var(--primary); }
+.verdictFill[data-tone="warning"] { background: var(--warning); }
+.verdictFill[data-tone="danger"] { background: var(--danger); }
+.verdictValue { text-align: right; font-variant-numeric: tabular-nums; color: var(--foreground); }
+.verdictValue span { color: var(--muted-foreground); margin-left: 4px; }
+.kpis { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.kpis dt { font-size: var(--fs-xs, 12px); color: var(--muted-foreground); }
+.kpis dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.matchNote { grid-column: 1 / -1; margin: 0; font-size: var(--fs-xs, 12px); color: var(--muted-foreground); }

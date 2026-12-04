@@ -132,8 +132,8 @@ Controls applied before business logic:
 5. A bounded full decode verifies that the file is actually processable.
 6. The endpoint-specific maximum file size is enforced.
 
-**Persisted:** hashes, file name, MIME type, byte size, dimensions, normalized metadata and derived evidence.  
-**Not persisted by these flows:** original image bytes or an image object-storage key.
+**Persisted:** hashes, file name, MIME type, byte size, dimensions, normalized metadata and derived evidence. A Grad-CAM explanation is stored as a numeric grid (no pixels).  
+**Not persisted by these flows:** original image bytes or an image object-storage key. **Exception, opt-in only:** with `retainThumbnail=true` a 320 px JPEG thumbnail is stored with the report so the heatmap and PDF can show the picture later.
 
 ## 5. Metadata extraction and return flow
 
@@ -478,7 +478,11 @@ sequenceDiagram
     par Local evidence
         V->>V: SHA-256, pHash, dHash, metadata
     and Model evidence
-        V->>M: POST multipart file when enabled
+        V->>M: POST /predict (?explain=true for a Grad-CAM grid)
+    and External credential (only when a C2PA container is present)
+        V->>M: POST /c2pa/validate
+    and Optional thumbnail (retainThumbnail=true)
+        V->>V: 320 px JPEG
     end
     V->>P: Exact owner/hash or selected manifest lookup
     alt no exact match
@@ -517,7 +521,7 @@ An invalid signature caps this score at 25. A failed ledger check caps it at 30.
 
 ### AI score and fallback
 
-When enabled, the backend sends the in-memory image to the configured FastAPI `/predict` endpoint. It accepts several common classifier response shapes and normalizes them into:
+When enabled, the backend sends the in-memory image to the AI-Service `/predict` endpoint, which serves ForensicFusion v3 (UnivFD, CLIP ViT-L/14, temperature-calibrated, threshold 0.483). With `explain=true` the service also returns a 16×16 Grad-CAM grid and the image region it analysed; the dashboard overlays it on the user's local preview. It accepts several common classifier response shapes and normalizes them into:
 
 - `label`;
 - `fakeProbability`;
@@ -551,7 +555,15 @@ Default thresholds:
 | 40-59 | `suspicious` |
 | 0-39 | `untrusted` |
 
-A broken signature, broken ledger proof, or critical model/declaration conflict can cap the verdict at suspicious even when the numeric score is higher.
+Hard rules outrank the score:
+
+- a broken signature or ledger proof can never be `trusted`;
+- a critical model/declaration conflict caps the verdict at `suspicious`;
+- **no ZTDPP manifest** caps it at `suspicious`, whatever the configured weights (`verdict_capped_without_provenance`);
+- a **near match** (bytes that were never signed) caps it at `suspicious` (`verdict_capped_modified_content`);
+- an **invalid external C2PA credential** on unregistered content makes it `untrusted`.
+
+External C2PA credentials are validated by the AI-Service with the reference implementation. A valid credential raises the provenance and integrity components; a credential declaring AI generation (`trainedAlgorithmicMedia`) classifies the image as AI-generated even when the pixel model does not.
 
 Classification comes from the matched manifest when one exists (`classificationBasis: declared`). Without a manifest, metadata and model evidence infer camera-captured, edited, AI-generated, or unknown (`classificationBasis: inferred`).
 
@@ -603,9 +615,22 @@ Successful APIs use a `{ "data": ... }` envelope. A verification's `data` contai
     "ledger": {}
   },
   "embeddedMetadata": {},
-  "processingMs": 243
+  "c2pa": { "available": true, "present": true, "validationState": "Valid", "issuer": "…", "digitalSourceType": "…", "failures": [] },
+  "options": { "explain": true, "retainThumbnail": false },
+  "thumbnail": null,
+  "processingMs": 243,
+  "attestation": {
+    "algorithm": "Ed25519",
+    "fields": ["verificationId", "createdAt", "contentHash", "trustScore", "verdict", "…"],
+    "attested": {},
+    "digest": "<sha256 of the attested fields as canonical JSON>",
+    "signature": "<base64 Ed25519 signature over the digest>",
+    "signerKeyId": "<platform key id>"
+  }
 }
 ```
+
+`ai.explanation` (when requested) is `{ method, target, gridWidth, gridHeight, values[16][16], region{x,y,width,height}, view, latencyMs }`. `c2pa` is `null` when the file carries no C2PA container.
 
 The example values are illustrative. The persisted policy and manifest snapshots ensure that a historical report continues to explain the evidence and settings used when it was produced.
 
@@ -618,14 +643,14 @@ The example values are illustrative. The persisted policy and manifest snapshots
 | `/verify-otp` | Email verification or recovery-code validation; supports resend |
 | `/forgot-password` | Starts neutral account recovery |
 | `/reset-password` | Consumes reset token and changes password |
-| `/dashboard` | Loads keys, assets, verifications and 30-day usage in parallel |
-| `/verify` | Uploads an image, renders the trust report, then optionally loads matched asset history |
-| `/verifications` | Paginated/filterable report history |
-| `/verifications/[id]` | Full saved verification report and matched lineage |
+| `/dashboard` | Loads keys, assets, verifications, 30-day usage and `verifications/stats` (verdict breakdown, averages) in parallel |
+| `/verify` | Uploads an image with the *Explain* (default on) and *Keep a thumbnail* (default off) options, renders the trust report with a verdict-aware preview (untrusted images blurred behind a red overlay), the Grad-CAM heatmap over the local preview and a signed PDF download, then optionally loads matched asset history |
+| `/verifications` | Paginated history filtered by date range, verdict and match; the empty state names the active filters |
+| `/verifications/[id]` | Full saved verification report, PDF download and matched lineage |
 | `/assets` | Paginated assets, origin filter, search and registration modal |
 | `/assets/[id]` | Asset timeline and ledger proof access |
 | `/assets/manifest/[manifestId]` | Manifest detail and owner revocation action |
-| `/api-keys` | Create, reveal once, update, rotate, revoke and inspect usage |
+| `/api-keys` | Create, reveal once, update, rotate, revoke; per-key 30-day request chart and verdict breakdown |
 | `/docs` | Integration examples for API-key clients |
 | `/settings` | Profile and password management |
 | `/admin/login` | Separate super-admin login |
@@ -698,11 +723,14 @@ All paths below are relative to `/api/v1`.
 | Integration provenance | `GET /provenance/manifest/:manifestId` | API key: provenance read | Returns owned manifest and live ledger status |
 | Integration provenance | `GET /provenance/history/:id` | API key: provenance read | Returns owned lineage |
 | Integration provenance | `POST /provenance/manifest/:manifestId/revoke` | API key: provenance write | Revokes owned manifest |
-| Dashboard verification | `POST /verifications` | Session | Verifies an image and saves report |
-| Dashboard verification | `GET /verifications` | Session | Lists owned reports with filters |
+| Dashboard verification | `POST /verifications?explain=&retainThumbnail=` | Session | Verifies an image and saves report (explanation on by default) |
+| Dashboard verification | `GET /verifications` | Session | Lists owned reports with filters (`from`, `to`, `verdict`, `match`) |
+| Dashboard verification | `GET /verifications/stats` | Session | Totals, verdict breakdown, averages, daily series; `from`, `to`, `apiKeyId` |
 | Dashboard verification | `GET /verifications/:verificationId` | Session | Returns owned report; admins may inspect all |
-| Integration verification | `POST /verify` | API key: verify | Verifies an image and saves report |
+| Dashboard verification | `GET /verifications/:verificationId/pdf` | Session | Signed PDF forensic report; admins may download all |
+| Integration verification | `POST /verify?explain=&retainThumbnail=` | API key: verify | Verifies an image and saves report (explanation off by default) |
 | Integration verification | `GET /verify/:verificationId` | API key: verify | Returns the caller's saved report |
+| Integration verification | `GET /verify/:verificationId/pdf` | API key: verify | Signed PDF forensic report |
 | Public ledger | `GET /ledger/stats` | Public | Chain statistics |
 | Public ledger | `GET /ledger/public-key` | Public | Current and historical verification keys |
 | Public ledger | `GET /ledger/blocks` | Public | Paginated blocks |
@@ -715,7 +743,7 @@ All paths below are relative to `/api/v1`.
 | Media utility | `POST /media/upload` and `/media/upload-url` | Super-admin | Direct or presigned S3 upload |
 | Contact | `POST /contact-us` | Public | Stores a contact request |
 | Contact | Remaining `/contact-us` CRUD | Super-admin | Lists, updates or removes requests |
-| Roles | `POST /roles` | **Currently unauthenticated** | Creates a role; this route should be removed or restricted before production |
+| Roles | `POST /roles` | Session: super-admin | Creates a role (was unauthenticated until December 2026, review finding R1) |
 
 The role-creation route is a current implementation risk. Normal deployment should create required roles through the idempotent seed/migration, not through a public mutation endpoint.
 

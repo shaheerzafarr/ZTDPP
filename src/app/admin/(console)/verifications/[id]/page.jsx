@@ -108,7 +108,12 @@ export default function AdminVerificationDetailPage() {
             />
           </div>
 
-          <TrustReport report={report} history={history} manifestLinkBase={null} />
+          <TrustReport
+            report={report}
+            history={history}
+            manifestLinkBase={null}
+            pdfRoute={`verifications/${encodeURIComponent(report.verificationId)}/pdf`}
+          />
         </>
       )}
     </div>

@@ -26,6 +26,7 @@ import HashChip from "@/components/molecules/HashChip/HashChip";
 import useAxios from "@/interceptor/useAxios";
 import { extractItems, extractTotalRecords } from "@/resources/utils/apiResponse";
 import { formatDateTime, getDisplayName } from "@/resources/utils/helper";
+import { MATCH_LABELS, VERDICTS } from "@/resources/constants/ztdpp";
 import shared from "@/styles/shared.module.css";
 import classes from "./page.module.css";
 
@@ -45,16 +46,20 @@ export default function DashboardPage() {
   const [assets, setAssets] = useState({ items: [], total: 0 });
   const [verifications, setVerifications] = useState({ items: [], total: 0 });
   const [usage, setUsage] = useState([]);
+  const [stats, setStats] = useState(null);
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
-      const [k, a, v, u] = await Promise.all([
+      const since = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+      const [k, a, v, u, st] = await Promise.all([
         Get({ route: "api-keys", params: { page: 1, limit: 5, status: "active" }, showAlert: false }),
         Get({ route: "assets", params: { page: 1, limit: 5 }, showAlert: false }),
         Get({ route: "verifications", params: { page: 1, limit: 8 }, showAlert: false }),
         Get({ route: "api-keys/usage", params: { days: 30 }, showAlert: false }),
+        Get({ route: "verifications/stats", params: { from: since }, showAlert: false }),
       ]);
+      setStats(st.response?.data ?? null);
       setKeys({ items: extractItems(k.response), total: extractTotalRecords(k.response) });
       setAssets({ items: extractItems(a.response), total: extractTotalRecords(a.response) });
       setVerifications({ items: extractItems(v.response), total: extractTotalRecords(v.response) });
@@ -80,11 +85,7 @@ export default function DashboardPage() {
     return [...byDay.values()];
   }, [usage]);
 
-  const avgScore = useMemo(() => {
-    const scored = verifications.items.filter((v) => typeof v.trustScore === "number");
-    if (!scored.length) return null;
-    return Math.round(scored.reduce((s, v) => s + v.trustScore, 0) / scored.length);
-  }, [verifications.items]);
+  const avgScore = stats?.averageTrustScore ?? null;
 
   const verificationHeaders = [
     {
@@ -146,8 +147,69 @@ export default function DashboardPage() {
         <StatsCard icon={<KeyRound />} label="Active API keys" value={keys.total} />
         <StatsCard icon={<Boxes />} label="Registered assets" value={assets.total} />
         <StatsCard icon={<Activity />} label="Verifications" value={verifications.total} />
-        <StatsCard icon={<ShieldCheck />} label="Recent trust average" value={avgScore ?? "—"} />
+        <StatsCard icon={<ShieldCheck />} label="Trust average (30 days)" value={avgScore ?? "—"} />
       </div>
+
+      <SectionCard
+        title="Verification outcomes"
+        description="Verdicts, provenance matches and pipeline latency for your verifications in the last 30 days."
+      >
+        {stats?.total ? (
+          <div className={classes.outcomes}>
+            <ul className={classes.verdictList} aria-label="Verdict breakdown">
+              {Object.entries(VERDICTS).map(([key, meta]) => {
+                const count = stats.verdicts?.[key] ?? 0;
+                const pct = stats.verdictPercentages?.[key] ?? 0;
+                return (
+                  <li key={key} className={classes.verdictRow} title={`${meta.label}: ${count} (${pct}%)`}>
+                    <span className={classes.verdictLabel}>{meta.label}</span>
+                    <span className={classes.verdictTrack}>
+                      <span className={classes.verdictFill} data-tone={meta.tone} style={{ width: `${Math.max(pct, count ? 2 : 0)}%` }} />
+                    </span>
+                    <span className={classes.verdictValue}>
+                      {count} <span>{pct}%</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <dl className={classes.kpis}>
+              <div>
+                <dt>Verifications</dt>
+                <dd>{stats.total}</dd>
+              </div>
+              <div>
+                <dt>Avg. processing</dt>
+                <dd>{stats.averageProcessingMs != null ? `${Math.round(stats.averageProcessingMs)} ms` : "—"}</dd>
+              </div>
+              <div>
+                <dt>Avg. model latency</dt>
+                <dd>{stats.averageAiLatencyMs != null ? `${Math.round(stats.averageAiLatencyMs)} ms` : "—"}</dd>
+              </div>
+              <div>
+                <dt>Matched a manifest</dt>
+                <dd>
+                  {Math.round(
+                    (100 *
+                      Object.entries(stats.matches ?? {})
+                        .filter(([m]) => m !== "none")
+                        .reduce((sum, [, n]) => sum + n, 0)) /
+                      stats.total,
+                  )}
+                  %
+                </dd>
+              </div>
+            </dl>
+            <p className={classes.matchNote}>
+              {Object.entries(stats.matches ?? {})
+                .map(([m, n]) => `${MATCH_LABELS[m] ?? m}: ${n}`)
+                .join(" · ")}
+            </p>
+          </div>
+        ) : (
+          <p className={shared.muted}>{loading ? "Loading…" : "No verifications in the last 30 days."}</p>
+        )}
+      </SectionCard>
 
       <SectionCard title="API activity" description="Registrations, verifications and lookups over the last 30 days.">
         <div className={shared.chartWrap}>

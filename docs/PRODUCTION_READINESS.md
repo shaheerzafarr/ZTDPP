@@ -1,6 +1,8 @@
 # Production hardening and release checklist
 
-Updated 18 September 2026. These changes preserve the current project scope. The AI detection service, model integration and trust scoring algorithm are outside this work.
+Updated 18 September 2026; see the note below for December 2026. These September changes preserved the project scope; the AI detection service, model integration and trust scoring were outside that work.
+
+> **December 2026.** The final integration added the Grad-CAM heatmap viewer, verdict-aware image preview (blur for untrusted), signed PDF download, verification analytics and per-key usage, and removed unused template code. The current backend checklist, with the AI model provisioning and credential rotation steps, is `ZTDPP-Backend/docs/PRODUCTION_READINESS.md`; this dashboard's changes are in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Implemented
 

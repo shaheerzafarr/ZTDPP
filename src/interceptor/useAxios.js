@@ -94,16 +94,17 @@ export default function useAxios() {
         headers,
         onUploadProgress,
         timeout,
+        responseType,
       } = options;
       try {
-        const config = { params, headers, onUploadProgress, timeout };
+        const config = { params, headers, onUploadProgress, timeout, responseType };
         let res;
         if (method === "get" || method === "delete") {
           res = await axiosInstance[method](route, config);
         } else {
           res = await axiosInstance[method](route, data, config);
         }
-        return { response: res.data, error: null, status: res.status };
+        return { response: res.data, error: null, status: res.status, headers: res.headers };
       } catch (error) {
         const message = extractErrorMessage(error);
         if (showAlert && axios.isAxiosError(error)) toast.error(message);
