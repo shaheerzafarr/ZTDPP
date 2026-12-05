@@ -10,7 +10,7 @@ import { setUserRoleCookie } from "@/resources/utils/cookie";
 import { getRoleName } from "@/resources/utils/helper";
 import { saveLoginUserData } from "@/store/auth/authSlice";
 import { useFormik } from "formik";
-import { Lock, Mail } from "lucide-react";
+import { KeyRound, Lock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -23,6 +23,12 @@ const schema = z.object({
   email: z.string().min(1, "Email is required").email("Enter a valid email"),
   password: z.string().min(1, "Password is required"),
 });
+
+// Development only: the seeded admin credentials come from .env.development.local,
+// which `next dev` loads and production builds never see, so the button cannot ship.
+const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL;
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
+const SHOW_DEMO_FILL = process.env.NODE_ENV === "development" && Boolean(DEMO_EMAIL && DEMO_PASSWORD);
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -58,6 +64,20 @@ export default function AdminLoginPage() {
         <h1 className={classes.title}>Administrator sign in</h1>
         <p className={classes.subtitle}>Restricted to platform administrators. Administrative changes are recorded in the security audit log.</p>
       </div>
+
+      {SHOW_DEMO_FILL && (
+        <div className={classes.demoBar}>
+          <span>Development</span>
+          <button
+            type="button"
+            className={classes.demoButton}
+            onClick={() => formik.setValues({ email: DEMO_EMAIL, password: DEMO_PASSWORD })}
+          >
+            <KeyRound size={13} aria-hidden="true" />
+            Fill demo credentials
+          </button>
+        </div>
+      )}
 
       <form onSubmit={formik.handleSubmit} className={classes.form}>
         <CustomInput

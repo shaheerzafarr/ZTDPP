@@ -140,3 +140,37 @@
     gap: 6px;
   }
 }
+
+/* ---- Development-only demo fill (admin sign in) ---- */
+.demoBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -12px 0 20px;
+  padding: 8px 8px 8px 12px;
+  border: 1px dashed hsl(var(--border-strong));
+  border-radius: var(--radius-md);
+  background: hsl(var(--muted) / 0.5);
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+}
+
+.demoButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius-sm);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.demoButton:hover {
+  background: hsl(var(--muted));
+}
