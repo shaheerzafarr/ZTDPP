@@ -202,7 +202,7 @@ export default function AdminLedgerPage() {
   const issueHeaders = [
     { key: "blockIndex", title: "Block", renderItem: ({ data }) => <code className={shared.mono}>{data.blockIndex ?? "—"}</code> },
     { key: "seq", title: "Seq", renderItem: ({ data }) => <code className={shared.mono}>{data.seq ?? "—"}</code> },
-    { key: "code", title: "Code", renderItem: ({ data }) => <ToneBadge tone="danger">{data.code}</ToneBadge> },
+    { key: "code", title: "Code", renderItem: ({ data }) => <ToneBadge tone="danger" mono>{data.code}</ToneBadge> },
     { key: "message", title: "Message", renderItem: ({ data }) => <RenderGeneralTextCell text={data.message} fontType="regular" /> },
   ];
 
@@ -373,6 +373,7 @@ export default function AdminLedgerPage() {
         setShow={setConfirmSeal}
         loading={sealing}
         text="Seal pending entries now?"
+        destructive={false}
         message={`${formatNumber(stats?.pendingEntries ?? 0)} pending entr${(stats?.pendingEntries ?? 0) === 1 ? "y" : "ies"} will be mined into a new block immediately instead of waiting for the next scheduled seal.`}
         buttonText="Seal now"
         handleConfirm={sealNow}

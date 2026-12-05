@@ -50,11 +50,18 @@ const PERIODS = [
 
 const MATCH_TONES = { exact: "success", near: "warning", none: "neutral" };
 
-const TOOLTIP_STYLE = { borderRadius: 10, fontSize: 12 };
-const GRID_STROKE = "hsl(214 24% 92%)";
-const TEAL = "hsl(175 84% 32%)";
-const BLUE = "#2563eb";
-const AMBER = "#f59e0b";
+const TOOLTIP_STYLE = {
+  border: "1px solid hsl(220 14% 89%)",
+  borderRadius: 6,
+  boxShadow: "0 8px 24px -8px rgba(16,24,40,.18)",
+  fontSize: 12,
+  padding: "8px 10px",
+};
+const GRID_STROKE = "hsl(220 14% 92%)";
+const AXIS_TICK = { fontSize: 11, fill: "#6b7280" };
+const TEAL = "#2747a6"; // primary series (cobalt)
+const BLUE = "#17794a"; // registrations (evidence green)
+const AMBER = "#b7791f"; // trust score line
 
 /** Build a zero-filled day map for the last `days` days (oldest first). */
 function buildDayBuckets(days, factory) {
@@ -175,7 +182,7 @@ export default function AdminDashboardPage() {
               value={typeof totals.averageTrustScore === "number" ? totals.averageTrustScore : "—"}
             />
             <StatsCard icon={<Blocks />} label="Ledger height" value={formatNumber(ledger?.height ?? 0)} />
-            <StatsCard icon={<Clock />} label="Pending ledger entries" value={formatNumber(ledger?.pendingEntries ?? 0)} />
+            <StatsCard icon={<Clock />} label="Pending entries" value={formatNumber(ledger?.pendingEntries ?? 0)} />
             <StatsCard icon={<BrainCircuit />} label="AI model" value={aiStatusValue} />
           </div>
 
@@ -188,24 +195,24 @@ export default function AdminDashboardPage() {
                 <ComposedChart data={verificationSeries} margin={{ top: 8, right: 0, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="gAdminVerify" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={TEAL} stopOpacity={0.35} />
+                      <stop offset="0%" stopColor={TEAL} stopOpacity={0.12} />
                       <stop offset="100%" stopColor={TEAL} stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-                  <XAxis dataKey="day" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} interval={tickInterval} />
-                  <YAxis yAxisId="count" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+                  <XAxis dataKey="day" tick={AXIS_TICK} tickLine={false} axisLine={false} interval={tickInterval} />
+                  <YAxis yAxisId="count" tick={AXIS_TICK} tickLine={false} axisLine={false} allowDecimals={false} />
                   <YAxis
                     yAxisId="score"
                     orientation="right"
                     domain={[0, 100]}
-                    tick={{ fontSize: 11 }}
+                    tick={AXIS_TICK}
                     tickLine={false}
                     axisLine={false}
                     width={44}
                   />
                   <Tooltip contentStyle={TOOLTIP_STYLE} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend iconType="plainline" iconSize={12} wrapperStyle={{ fontSize: 12, color: "#6b7280", paddingTop: 8 }} />
                   <Area
                     yAxisId="count"
                     type="monotone"
@@ -213,7 +220,7 @@ export default function AdminDashboardPage() {
                     name="Verifications"
                     stroke={TEAL}
                     fill="url(#gAdminVerify)"
-                    strokeWidth={2}
+                    strokeWidth={1.75}
                   />
                   <Line
                     yAxisId="score"
@@ -221,7 +228,7 @@ export default function AdminDashboardPage() {
                     dataKey="avgScore"
                     name="Avg. trust score"
                     stroke={AMBER}
-                    strokeWidth={2}
+                    strokeWidth={1.75}
                     dot={false}
                     connectNulls
                   />
@@ -235,11 +242,11 @@ export default function AdminDashboardPage() {
               <div className={shared.chartWrap}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={registrationSeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-                    <XAxis dataKey="day" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} interval={tickInterval} />
-                    <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "hsl(210 40% 96%)" }} />
-                    <Bar dataKey="count" name="Registrations" fill={BLUE} radius={[4, 4, 0, 0]} maxBarSize={28} />
+                    <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+                    <XAxis dataKey="day" tick={AXIS_TICK} tickLine={false} axisLine={false} interval={tickInterval} />
+                    <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "hsl(220 16% 95.5%)" }} />
+                    <Bar dataKey="count" name="Registrations" fill={BLUE} radius={[2, 2, 0, 0]} maxBarSize={22} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

@@ -2,6 +2,32 @@
 
 Notable changes to the ZTDPP dashboard. The backend, AI-Service and decision log are in the `ZTDPP-Backend` repository; see [docs/JOURNEY.md](docs/JOURNEY.md) for the history behind these entries.
 
+## [Unreleased] — interface redesign, 5 December 2026
+
+### Changed
+
+- New visual system replacing the field-service template look: neutral surfaces with hairline borders, ink primary buttons, a single cobalt accent for links, focus and active states, and colour reserved for evidence semantics (verified, caution, failed). Tokens live in `src/styles/color.css`.
+- Typography switched to IBM Plex Sans with IBM Plex Mono for hashes, IDs and URNs; the viewport-scaled spacing and type scale is now fixed (`src/styles/typography.css`).
+- App shell: light sidebar with grouped navigation (Workspace / Developers; admin: Access / Evidence / System) and a sticky top bar with route-derived breadcrumbs and Docs / Verify image shortcuts.
+- Sign-in screens: dark context panel with a labelled specimen verification record; all authentication pages share one stylesheet.
+- Trust report: verdict-coloured header with badges and JSON / signed PDF exports, side-by-side score components, signals as a ruled list with acronym-aware titles (AI, EXIF, C2PA…), restyled integrity checks and provenance timeline.
+- Overview: single verdict-distribution bar with a legend table, KPI grid, chart legend, and a setup checklist that hides once complete.
+- Verify page: numbered pipeline steps and selectable option rows; verification history date filters restyled.
+- Shared components restyled: tables, pagination, buttons, inputs, modals, dropzone, badges (squared, sentence case; `mono` option for identifiers such as API scopes), tabs, stat tiles, empty states, code blocks.
+- Confirmation dialogs use a red action only for destructive operations (`destructive` prop); sealing the ledger and re-activating a user use the primary action.
+- Removed decorative gradients, grid textures and static "operational" status lines that were not backed by data.
+
+### Added
+
+- `BrandMark` atom (sealed-block mark) used in the sidebar and sign-in screens.
+
+### Fixed
+
+- Overview activity chart drew only the verifications series: `AreaChart` ignores `<Line>` children, now `ComposedChart`.
+- Table text cells forced capitalisation, altering file names (`press-kit-hero.jpg` showed as "Press-Kit-Hero.Jpg").
+- Colour tokens used without `hsl()` in the dashboard, verify page and trust report never rendered.
+- Pagination summary estimated the total from the page count instead of using the record total.
+
 ## [1.0.0] — final integration, 4 December 2026
 
 ### Added

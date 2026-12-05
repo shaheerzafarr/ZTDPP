@@ -129,8 +129,15 @@ export default function VerificationsPage() {
 
       <div className={shared.toolbar}>
         <div className={shared.filters}>
-          <label>From (UTC)<input type="date" value={from} max={to || undefined} onChange={e => { setFrom(e.target.value); setPage(1); }} /></label>
-          <label>Through (UTC)<input type="date" value={to} min={from || undefined} onChange={e => { setTo(e.target.value); setPage(1); }} /></label>
+          <label className={shared.dateField}>
+            <span>From</span>
+            <input type="date" value={from} max={to || undefined} onChange={e => { setFrom(e.target.value); setPage(1); }} />
+          </label>
+          <label className={shared.dateField}>
+            <span>To</span>
+            <input type="date" value={to} min={from || undefined} onChange={e => { setTo(e.target.value); setPage(1); }} />
+          </label>
+          <span className={shared.filterNote}>UTC</span>
           <select
             className={shared.select}
             value={verdict}

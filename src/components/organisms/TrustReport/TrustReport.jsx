@@ -22,6 +22,16 @@ import { aiSignalLabel, SEVERITY_TONES, VERDICTS } from "@/resources/constants/z
 import { formatBytes, formatDateTime, formatPercent, scoreTone } from "@/resources/utils/helper";
 import classes from "./TrustReport.module.css";
 
+/** Signal codes are snake_case enums; render them as a sentence with known acronyms kept. */
+const ACRONYMS = { ai: "AI", exif: "EXIF", xmp: "XMP", iptc: "IPTC", c2pa: "C2PA", gps: "GPS", phash: "pHash", dhash: "dHash", sha256: "SHA-256", png: "PNG", jpeg: "JPEG", id: "ID" };
+function humanizeCode(code = "") {
+  return String(code)
+    .split("_")
+    .filter(Boolean)
+    .map((w, i) => ACRONYMS[w.toLowerCase()] ?? (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(" ");
+}
+
 const severityIcon = {
   critical: AlertOctagon,
   warning: AlertTriangle,
@@ -84,36 +94,38 @@ export default function TrustReport({ report, history, manifestLinkBase, classNa
 
   return (
     <div className={cn(classes.root, className)}>
-      <div className={classes.actionsBar}>
-        <button type="button" className={classes.actionButton} onClick={downloadJson}>
-          <FileJson size={15} /> Report JSON
-        </button>
-        {pdfRoute && (
-          <button type="button" className={classes.actionButton} onClick={downloadPdf} disabled={pdfLoading}>
-            <FileDown size={15} /> {pdfLoading ? "Preparing PDF…" : "Signed PDF report"}
-          </button>
-        )}
-      </div>
       {report.provenance?.currentManifestStatus === "revoked" && (
         <p role="alert" className={classes.alert}>
           The referenced claim is currently revoked. The scores below reflect the original verification time.
         </p>
       )}
       {/* ------------------------------------------------------------ hero */}
-      <SectionCard padded={false} className={classes.hero}>
+      <section className={classes.hero} data-tone={meta.tone ?? "neutral"}>
+        <header className={classes.heroHead}>
+          <div className={classes.badges}>
+            <VerdictBadge verdict={report.verdict} size="lg" />
+            <ClassificationBadge
+              classification={report.classification}
+              basis={report.classificationBasis}
+              size="lg"
+            />
+            <MatchBadge match={report.provenance?.match} size="lg" />
+          </div>
+          <div className={classes.actionsBar}>
+            <button type="button" className={classes.actionButton} onClick={downloadJson}>
+              <FileJson size={15} strokeWidth={1.75} /> JSON
+            </button>
+            {pdfRoute && (
+              <button type="button" className={classes.actionButton} onClick={downloadPdf} disabled={pdfLoading}>
+                <FileDown size={15} strokeWidth={1.75} /> {pdfLoading ? "Preparing PDF…" : "Signed PDF"}
+              </button>
+            )}
+          </div>
+        </header>
         <div className={classes.heroInner}>
           {imageSrc && <EvidencePreview src={imageSrc} verdict={report.verdict} />}
           <TrustGauge score={report.trustScore} sublabel={meta.label} />
           <div className={classes.heroText}>
-            <div className={classes.badges}>
-              <VerdictBadge verdict={report.verdict} size="lg" />
-              <ClassificationBadge
-                classification={report.classification}
-                basis={report.classificationBasis}
-                size="lg"
-              />
-              <MatchBadge match={report.provenance?.match} size="lg" />
-            </div>
             <p className={classes.verdictText}>{meta.description}</p>
 
             <div className={classes.weights}>
@@ -146,7 +158,7 @@ export default function TrustReport({ report, history, manifestLinkBase, classNa
             </div>
           </div>
         </div>
-      </SectionCard>
+      </section>
 
       {/* ------------------------------------------------------------ tabs */}
       <SectionCard padded={false}>
@@ -368,7 +380,7 @@ function EvidencePreview({ src, verdict }) {
         <img src={src} alt="Verified image" className={cn(classes.previewImage, hidden && classes.previewBlocked)} />
         {hidden && (
           <div className={classes.previewOverlay} role="alert">
-            <Lock size={22} />
+            <Lock size={18} />
             <strong>Content blocked</strong>
             <span>Potential synthetic or tampered media</span>
             <button type="button" onClick={() => setRevealed(true)}>
@@ -461,21 +473,19 @@ function renderCheckValue(value) {
 }
 
 export function SignalList({ signals = [], compact = false }) {
-  if (!signals.length) return <p className={classes.muted}>No signals.</p>;
+  if (!signals.length) return <p className={classes.muted}>No signals were raised for this run.</p>;
   return (
     <ul className={cn(classes.signals, compact && classes.signalsCompact)}>
       {signals.map((s, i) => {
         const Icon = severityIcon[s.severity] ?? Info;
         return (
           <li key={`${s.code}-${i}`} className={classes.signal} data-tone={SEVERITY_TONES[s.severity] ?? "neutral"}>
-            <Icon size={18} className={classes.signalIcon} />
+            <Icon size={16} strokeWidth={1.9} className={classes.signalIcon} />
             <div>
-              <div className={classes.signalHead}>
-                <span className={classes.signalCode}>{s.code.replace(/_/g, " ")}</span>
-                <ToneBadge tone={SEVERITY_TONES[s.severity] ?? "neutral"}>{s.severity}</ToneBadge>
-              </div>
+              <span className={classes.signalCode}>{humanizeCode(s.code)}</span>
               <p className={classes.signalMessage}>{s.message}</p>
             </div>
+            <ToneBadge tone={SEVERITY_TONES[s.severity] ?? "neutral"}>{s.severity}</ToneBadge>
           </li>
         );
       })}

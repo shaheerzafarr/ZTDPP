@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ImagePlus, X } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatBytes } from "@/resources/utils/helper";
 import classes from "./FileDropzone.module.css";
@@ -70,9 +70,11 @@ export default function FileDropzone({ file, onChange, disabled = false, maxSize
           onDrop={onDrop}
         >
           <div className={classes.icon}>
-            <ImagePlus size={24} />
+            <Upload size={18} strokeWidth={1.75} />
           </div>
-          <p className={classes.title}>Drop an image here or click to browse</p>
+          <p className={classes.title}>
+            Drop an image, or <span className={classes.browse}>browse files</span>
+          </p>
           <p className={classes.sub}>{hint ?? `JPEG, PNG, WebP, HEIC, TIFF · up to ${maxSizeMb} MB`}</p>
           <input
             ref={inputRef}

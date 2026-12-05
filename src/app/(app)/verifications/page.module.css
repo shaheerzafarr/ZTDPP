@@ -5,7 +5,7 @@
 }
 
 .score {
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs15);
   color: hsl(var(--foreground));
 }

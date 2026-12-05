@@ -22,7 +22,7 @@
 }
 
 .hint code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono-stack);
   font-size: var(--fs12);
   color: hsl(var(--foreground));
 }

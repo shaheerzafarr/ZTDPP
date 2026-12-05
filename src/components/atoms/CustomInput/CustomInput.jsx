@@ -84,7 +84,7 @@ export default function CustomInput({
           </button>
         )}
       </div>
-      {error && <p className={classes.errorText}>*{error}</p>}
+      {error && <p className={classes.errorText} role="alert">{error}</p>}
     </div>
   );
 }

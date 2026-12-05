@@ -19,8 +19,9 @@
   padding: 0 var(--s12);
   border: 1px solid hsl(var(--primary) / 0.4);
   border-radius: var(--radius-btn);
-  background: hsl(var(--primary) / 0.08);
-  color: hsl(var(--primary));
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  border: 1px solid hsl(var(--border));
   font-family: inherit;
   font-size: var(--fs13);
   font-weight: 600;

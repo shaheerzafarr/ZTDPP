@@ -115,7 +115,7 @@ function AdminApiKeysContent() {
       renderItem: ({ data }) => (
         <div className={classes.scopes}>
           {(data.scopes ?? []).map((s) => (
-            <ToneBadge key={s} tone="neutral">
+            <ToneBadge key={s} tone="neutral" mono>
               {s}
             </ToneBadge>
           ))}

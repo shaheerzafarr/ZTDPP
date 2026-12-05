@@ -24,7 +24,7 @@ export default function CustomButton({
       data-variant={variant}
       className={cn(classes.btn, fullWidth && classes.fullWidth, className)}
     >
-      {loading ? <Loader2 className={classes.spinner} size={18} /> : leftIcon}
+      {loading ? <Loader2 className={classes.spinner} size={15} /> : leftIcon}
       {children}
       {!loading && rightIcon}
     </button>

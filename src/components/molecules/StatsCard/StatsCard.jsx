@@ -1,28 +1,29 @@
 "use client";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import classes from "./StatsCard.module.css";
 
-export function StatsCard({ icon, label, value, trend }) {
+/** Metric tile: label, value, optional hint and trend. */
+export function StatsCard({ icon, label, value, hint, trend }) {
   return (
     <div className={classes.root}>
-      <div className={classes.blob} />
       <div className={classes.header}>
-        <div className={classes.iconWrapper}>
-          <div className={classes.icon}>{icon}</div>
-        </div>
-        {trend && (
-          <span className={classes.trend} data-trend={trend.direction}>
-            {trend.direction === "up" && <TrendingUp size={10} />}
-            {trend.direction === "down" && <TrendingDown size={10} />}
-            {trend.direction === "neutral" && <Minus size={10} />}
-            {trend.value}
-          </span>
-        )}
-      </div>
-      <div>
-        <p className={classes.value}>{value}</p>
         <p className={classes.label}>{label}</p>
+        {icon && <span className={classes.icon} aria-hidden="true">{icon}</span>}
       </div>
+      <p className={classes.value}>{value}</p>
+      {(hint || trend) && (
+        <div className={classes.footer}>
+          {trend && (
+            <span className={classes.trend} data-trend={trend.direction}>
+              {trend.direction === "up" && <ArrowUpRight size={12} />}
+              {trend.direction === "down" && <ArrowDownRight size={12} />}
+              {trend.direction === "neutral" && <Minus size={12} />}
+              {trend.value}
+            </span>
+          )}
+          {hint && <span className={classes.hint}>{hint}</span>}
+        </div>
+      )}
     </div>
   );
 }

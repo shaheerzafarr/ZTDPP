@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import Link from "next/link";
-import { BrainCircuit, Fingerprint, Link2, ScanSearch, RotateCcw, ShieldCheck } from "lucide-react";
+import { ScanSearch, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/molecules/PageHeader/PageHeader";
 import SectionCard from "@/components/molecules/SectionCard/SectionCard";
@@ -110,35 +110,36 @@ export default function VerifyPage() {
           <div className={classes.uploadGrid}>
             <div>
               <FileDropzone file={file} onChange={setFile} disabled={loading} />
-              <label htmlFor="manifest-reference" className={classes.inputLabel}>Manifest reference <span>optional</span></label>
+              <label htmlFor="manifest-reference" className={classes.inputLabel}>Manifest reference <span>Optional</span></label>
               <input id="manifest-reference" value={manifestId} onChange={e => setManifestId(e.target.value)}
                 maxLength={100} disabled={loading} placeholder="urn:ztdpp:manifest:..." className={classes.manifestInput} />
               <p className={classes.inputHint}>Use the publisher&apos;s manifest reference when multiple claims exist for the same image.</p>
-              <div className={classes.options}>
-                <label className={classes.option}>
+              <p className={classes.inputLabel}>Options</p>
+              <div className={shared.checkList}>
+                <label className={shared.checkItem}>
                   <input type="checkbox" checked={explain} onChange={(e) => setExplain(e.target.checked)} disabled={loading} />
                   <span>
-                    <strong>Explain the AI decision</strong>
-                    Return a Grad-CAM heatmap of the regions that drove the model. Adds about a second.
+                    <span className={shared.checkTitle}>Explain the AI decision</span>
+                    <span className={shared.checkDesc}>Return a Grad-CAM heatmap of the regions that drove the model. Adds about a second.</span>
                   </span>
                 </label>
-                <label className={classes.option}>
+                <label className={shared.checkItem}>
                   <input type="checkbox" checked={retainThumbnail} onChange={(e) => setRetainThumbnail(e.target.checked)} disabled={loading} />
                   <span>
-                    <strong>Keep a thumbnail with the report</strong>
-                    Stores a 320 px JPEG so the heatmap and PDF show the picture later. Off by default: otherwise no image content is stored.
+                    <span className={shared.checkTitle}>Keep a thumbnail with the report</span>
+                    <span className={shared.checkDesc}>Stores a 320 px JPEG so the heatmap and PDF can show the picture later. Off by default: no image content is stored otherwise.</span>
                   </span>
                 </label>
               </div>
             </div>
             <div className={classes.side}>
-              <div className={classes.pipelineLabel}>Evidence pipeline</div>
-              <div className={classes.steps}>
-                <div><span><Fingerprint size={17} /></span><p><strong>Fingerprint</strong>SHA-256, pHash, EXIF and XMP extraction</p></div>
-                <div><span><Link2 size={17} /></span><p><strong>Provenance</strong>Manifest match, signature and ledger proof</p></div>
-                <div><span><BrainCircuit size={17} /></span><p><strong>Model signal</strong>AI-generated probability when the service is enabled; absence of a signal is not proof of camera origin</p></div>
-                <div><span><ShieldCheck size={17} /></span><p><strong>Trust verdict</strong>Weighted evidence with explainable signals</p></div>
-              </div>
+              <p className={classes.pipelineLabel}>What the run checks</p>
+              <ol className={classes.steps}>
+                <li><strong>Fingerprint</strong><span>SHA-256, pHash and dHash; EXIF, XMP, IPTC and C2PA container scan.</span></li>
+                <li><strong>Provenance</strong><span>Exact or perceptual manifest match, Ed25519 signature and ledger Merkle proof.</span></li>
+                <li><strong>Model signal</strong><span>AI-generated probability when the model service is enabled. No signal is not proof of camera origin.</span></li>
+                <li><strong>Trust verdict</strong><span>Weighted score with every contributing signal listed.</span></li>
+              </ol>
               <CustomButton
                 onClick={runVerification}
                 disabled={!file || loading}
@@ -149,7 +150,7 @@ export default function VerifyPage() {
                 {loading ? (progress < 100 ? `Uploading ${progress}%` : "Analysing…") : "Run verification"}
               </CustomButton>
               <p className={shared.muted}>
-                Need programmatic access? See the{" "}
+                Verifying from your own platform? See the{" "}
                 <Link href="/docs" className={shared.linkButton}>
                   integration docs
                 </Link>
@@ -164,7 +165,7 @@ export default function VerifyPage() {
         <>
           <div className={classes.reportMeta}>
             <span className={shared.muted}>
-              Verification <code className={shared.mono}>{report.verificationId}</code> · {report.processingMs} ms
+              Verification <code className={classes.reportId}>{report.verificationId}</code> · processed in {report.processingMs} ms
             </span>
             <Link href={`/verifications/${encodeURIComponent(report.verificationId)}`} className={shared.linkButton}>
               Permanent link

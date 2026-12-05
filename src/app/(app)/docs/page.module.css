@@ -12,15 +12,13 @@
   gap: var(--s10);
   padding: var(--s14) var(--s16);
   border: 1px solid hsl(var(--border));
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: hsl(var(--card));
 }
 
 .tocTitle {
   font-size: var(--fs12);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: hsl(var(--muted-foreground));
 }
 
@@ -44,8 +42,8 @@
 }
 
 .tocLink:hover {
-  background: hsl(var(--primary) / 0.08);
-  color: hsl(var(--primary));
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
 }
 
 .tocMeta {
@@ -62,7 +60,7 @@
 }
 
 .tocMetaCode {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono-stack);
   font-size: var(--fs12);
   color: hsl(var(--foreground));
   overflow-wrap: anywhere;
@@ -79,7 +77,7 @@
 .section {
   padding: var(--s20) var(--s24);
   border: 1px solid hsl(var(--border));
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: hsl(var(--card));
   scroll-margin-top: var(--s24);
 }
@@ -98,7 +96,7 @@
 .sectionTitle {
   margin: 0;
   font-size: var(--fs20);
-  font-weight: 700;
+  font-weight: 600;
   color: hsl(var(--foreground));
 }
 
@@ -124,7 +122,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s6);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono-stack);
   font-size: var(--fs12);
   color: hsl(var(--foreground));
   overflow-wrap: anywhere;
@@ -133,11 +131,11 @@
 .method {
   padding: 1px var(--s6);
   border-radius: 6px;
-  background: hsl(var(--primary) / 0.12);
-  color: hsl(var(--primary));
-  font-size: var(--fs10);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  border: 1px solid hsl(var(--border));
+  font-size: 11.5px;
+  font-weight: 600;
 }
 
 .sectionBody {
@@ -156,7 +154,7 @@
 .sectionBody h3 {
   margin: var(--s8) 0 0;
   font-size: var(--fs14);
-  font-weight: 700;
+  font-weight: 600;
   color: hsl(var(--foreground));
 }
 
@@ -164,7 +162,7 @@
   padding: 1px var(--s4);
   border-radius: 4px;
   background: hsl(var(--muted));
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono-stack);
   font-size: 0.9em;
   overflow-wrap: anywhere;
 }
@@ -188,7 +186,7 @@
 }
 
 .typeCell {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono-stack);
   font-size: var(--fs12);
   color: hsl(var(--muted-foreground));
 }

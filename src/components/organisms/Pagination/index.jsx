@@ -15,28 +15,33 @@ function getPageNumbers(currentPage, totalPages) {
   return pages;
 }
 
-export default function Pagination({ currentPage, totalPages, limitPerPage, onPageChange }) {
+export default function Pagination({ currentPage, totalPages, totalRecords, limitPerPage, onPageChange }) {
   if (totalPages <= 1) return null;
   const pages = getPageNumbers(currentPage, totalPages);
+  const total = totalRecords ?? totalPages * limitPerPage;
   return (
     <div className={classes.wrapper}>
-      <span>Showing {(currentPage - 1) * limitPerPage + 1} - {Math.min(currentPage * limitPerPage, totalPages * limitPerPage)} entries</span>
+      <span className={classes.summary}>
+        <strong>{(currentPage - 1) * limitPerPage + 1}–{Math.min(currentPage * limitPerPage, total)}</strong> of{" "}
+        <strong>{total.toLocaleString()}</strong>
+      </span>
       <div className={classes.controls}>
         <button onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}
           className={classes.navButton}>
-          <ChevronLeft className={classes.navIcon} /> Prev
+          <ChevronLeft className={classes.navIcon} aria-hidden="true" /> Previous
         </button>
         {pages.map((p, i) => p === "ellipsis" ? (
           <span key={`ellipsis-${i}`} className={classes.ellipsis}>...</span>
         ) : (
           <button key={p} onClick={() => onPageChange(p)}
+            aria-current={currentPage === p ? "page" : undefined}
             className={cn(classes.pageButton, currentPage === p && classes.pageButtonActive)}>
             {p}
           </button>
         ))}
         <button onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === totalPages}
           className={classes.navButton}>
-          Next <ChevronRight className={classes.navIcon} />
+          Next <ChevronRight className={classes.navIcon} aria-hidden="true" />
         </button>
       </div>
     </div>

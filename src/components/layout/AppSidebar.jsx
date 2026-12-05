@@ -5,15 +5,15 @@ import { cn } from "@/lib/utils";
 import { logout } from "@/store/auth/authSlice";
 import {
   Activity,
+  ArrowLeftRight,
   BookOpen,
   Boxes,
   Blocks,
   KeyRound,
-  LayoutDashboard,
+  LayoutGrid,
   LogOut,
   ScanSearch,
   Settings,
-  ShieldCheck,
   SlidersHorizontal,
   Users,
 } from "lucide-react";
@@ -25,25 +25,52 @@ import { clearAllCookies } from "@/resources/utils/cookie";
 import { getDisplayName, getInitials, getRoleName } from "@/resources/utils/helper";
 import { ROLE_SUPER_ADMIN } from "@/resources/constants/ztdpp";
 import { APP_CONFIG } from "@/config";
+import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import classes from "./AppSidebar.module.css";
 
 const userNav = [
-  { title: "Overview", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Verify image", url: "/verify", icon: ScanSearch },
-  { title: "Verifications", url: "/verifications", icon: Activity },
-  { title: "Assets", url: "/assets", icon: Boxes },
-  { title: "API keys", url: "/api-keys", icon: KeyRound },
-  { title: "Integration docs", url: "/docs", icon: BookOpen },
+  {
+    label: "Workspace",
+    items: [
+      { title: "Overview", url: "/dashboard", icon: LayoutGrid },
+      { title: "Verify image", url: "/verify", icon: ScanSearch },
+      { title: "Verifications", url: "/verifications", icon: Activity },
+      { title: "Assets", url: "/assets", icon: Boxes },
+    ],
+  },
+  {
+    label: "Developers",
+    items: [
+      { title: "API keys", url: "/api-keys", icon: KeyRound },
+      { title: "Integration docs", url: "/docs", icon: BookOpen },
+    ],
+  },
 ];
 
 const adminNav = [
-  { title: "Overview", url: "/admin/dashboard", icon: LayoutDashboard },
-  { title: "Users", url: "/admin/users", icon: Users },
-  { title: "API keys", url: "/admin/api-keys", icon: KeyRound },
-  { title: "Assets", url: "/admin/assets", icon: Boxes },
-  { title: "Verifications", url: "/admin/verifications", icon: Activity },
-  { title: "Ledger explorer", url: "/admin/ledger", icon: Blocks },
-  { title: "Platform settings", url: "/admin/settings", icon: SlidersHorizontal },
+  {
+    label: "Console",
+    items: [{ title: "Overview", url: "/admin/dashboard", icon: LayoutGrid }],
+  },
+  {
+    label: "Access",
+    items: [
+      { title: "Users", url: "/admin/users", icon: Users },
+      { title: "API keys", url: "/admin/api-keys", icon: KeyRound },
+    ],
+  },
+  {
+    label: "Evidence",
+    items: [
+      { title: "Assets", url: "/admin/assets", icon: Boxes },
+      { title: "Verifications", url: "/admin/verifications", icon: Activity },
+      { title: "Ledger explorer", url: "/admin/ledger", icon: Blocks },
+    ],
+  },
+  {
+    label: "System",
+    items: [{ title: "Platform settings", url: "/admin/settings", icon: SlidersHorizontal }],
+  },
 ];
 
 function isNavActive(pathname, path) {
@@ -56,11 +83,11 @@ export function AppSidebar({ mode = "user" }) {
   const router = useRouter();
   const { Post } = useAxios();
   const { user } = useSelector((state) => state.authReducer);
-  const [loading, setLoading] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const role = getRoleName(user);
   const isAdmin = role === ROLE_SUPER_ADMIN;
-  const nav = mode === "admin" ? adminNav : userNav;
+  const groups = mode === "admin" ? adminNav : userNav;
   const userName = getDisplayName(user) || "User";
 
   const renderNavRow = (item) => {
@@ -70,77 +97,79 @@ export function AppSidebar({ mode = "user" }) {
       <Link
         key={item.url}
         href={item.url}
-        className={cn(classes.navLink, active ? classes.navLinkActive : classes.navLinkInactive)}
+        aria-current={active ? "page" : undefined}
+        className={cn(classes.navLink, active && classes.navLinkActive)}
       >
-        {active && <span className={classes.activeIndicator} />}
-        <Icon className={classes.navIcon} />
-        {item.title}
+        <Icon className={classes.navIcon} strokeWidth={1.75} />
+        <span>{item.title}</span>
       </Link>
     );
   };
 
   const handleLogout = async () => {
-    setLoading("logout");
+    setLoading(true);
     await Post({ route: "auth/logout", showAlert: false });
     dispatch(logout());
     clearAllCookies();
     router.replace(mode === "admin" ? "/admin/login" : "/login");
-    setLoading("");
+    setLoading(false);
   };
 
   return (
     <Sidebar collapsible="offcanvas" className={classes.sidebarRoot}>
-      <aside className={cn("sidebar-texture", classes.aside)}>
-        <div className={classes.logoWrap}>
-          <div className={classes.brand}>
-            <span className={classes.brandMark}>
-              <ShieldCheck size={20} />
+      <aside className={classes.aside}>
+        <div className={classes.brand}>
+          <BrandMark size={28} />
+          <span className={classes.brandText}>
+            <span className={classes.brandName}>{APP_CONFIG.APP_NAME}</span>
+            <span className={classes.brandTag}>
+              {mode === "admin" ? "Administration" : "Provenance console"}
             </span>
-            <span className={classes.brandText}>
-              <span className={classes.brandName}>{APP_CONFIG.APP_NAME}</span>
-              <span className={classes.brandTag}>
-                {mode === "admin" ? "Admin console" : "Provenance platform"}
-              </span>
-            </span>
-          </div>
+          </span>
         </div>
 
-        <nav className={classes.nav}>{nav.map(renderNavRow)}</nav>
+        <nav className={classes.nav} aria-label="Primary">
+          {groups.map((group) => (
+            <div key={group.label} className={classes.group}>
+              <p className={classes.groupLabel}>{group.label}</p>
+              <div className={classes.groupItems}>{group.items.map(renderNavRow)}</div>
+            </div>
+          ))}
+        </nav>
 
-        <div className={classes.settingsWrap}>
+        <div className={classes.secondary}>
           {mode === "user" && renderNavRow({ title: "Account settings", url: "/settings", icon: Settings })}
           {mode === "admin" && isAdmin && (
-            <Link href="/dashboard" className={cn(classes.navLink, classes.navLinkInactive)}>
-              <ScanSearch className={classes.navIcon} />
-              Switch to user view
+            <Link href="/dashboard" className={classes.navLink}>
+              <ArrowLeftRight className={classes.navIcon} strokeWidth={1.75} />
+              <span>Switch to workspace</span>
             </Link>
           )}
           {mode === "user" && isAdmin && (
-            <Link href="/admin/dashboard" className={cn(classes.navLink, classes.navLinkInactive)}>
-              <SlidersHorizontal className={classes.navIcon} />
-              Admin console
+            <Link href="/admin/dashboard" className={classes.navLink}>
+              <ArrowLeftRight className={classes.navIcon} strokeWidth={1.75} />
+              <span>Admin console</span>
             </Link>
           )}
         </div>
 
-        <div className={classes.userBlock}>
-          <div className={classes.userRow}>
-            <div className={classes.userInitials}>{getInitials(userName) || "U"}</div>
-            <div className={classes.userInfo}>
-              <p className={classes.userName}>{userName}</p>
-              <span className={classes.userRole}>{role ?? "user"}</span>
-            </div>
+        <div className={classes.account}>
+          <div className={classes.avatar} aria-hidden="true">
+            {getInitials(userName) || "U"}
           </div>
-        </div>
-
-        <div className={classes.footer}>
+          <div className={classes.accountInfo}>
+            <p className={classes.accountName}>{userName}</p>
+            <p className={classes.accountMeta}>{user?.email ?? role ?? "user"}</p>
+          </div>
           <button
-            className={classes.logoutButton}
+            type="button"
+            className={classes.logout}
             onClick={() => void handleLogout()}
-            disabled={loading !== ""}
+            disabled={loading}
+            aria-label="Sign out"
+            title="Sign out"
           >
-            <LogOut size={18} />
-            Logout
+            <LogOut size={16} strokeWidth={1.75} />
           </button>
         </div>
       </aside>

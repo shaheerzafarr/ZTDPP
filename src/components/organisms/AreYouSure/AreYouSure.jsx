@@ -8,19 +8,22 @@ export default function AreYouSure({
   show, setShow,
   message = "This action cannot be undone. Please confirm if you'd like to continue.",
   text = "Are you sure?", buttonText = "Confirm", handleConfirm, loading = false,
+  destructive = true,
 }) {
   return (
     <Modal show={show} setShow={setShow} size="small" showHeader={false}>
       <div className={classes.wrapper}>
-        <AlertTriangle size={72} className={classes.icon} />
+        <span className={classes.icon} data-destructive={destructive} aria-hidden="true">
+          <AlertTriangle size={18} strokeWidth={1.9} />
+        </span>
         <div className={classes.textBlock}>
-          <h5 className={classes.heading}>{text}</h5>
+          <h2 className={classes.heading}>{text}</h2>
           <p className={classes.message}>{message}</p>
         </div>
-        <div className={classes.actions}>
-          <CustomButton variant="outline" onClick={() => setShow(false)} className={classes.actionButton}>Cancel</CustomButton>
-          <CustomButton onClick={handleConfirm} loading={loading} disabled={loading} className={classes.actionButton}>{buttonText}</CustomButton>
-        </div>
+      </div>
+      <div className={classes.actions}>
+        <CustomButton variant="outline" onClick={() => setShow(false)}>Cancel</CustomButton>
+        <CustomButton variant={destructive ? "danger" : "primary"} onClick={handleConfirm} loading={loading} disabled={loading}>{buttonText}</CustomButton>
       </div>
     </Modal>
   );

@@ -14,7 +14,7 @@
   margin: 0;
   padding: var(--s12) var(--s14);
   border: 1px solid hsl(var(--border));
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: var(--s8) var(--s24);
@@ -30,18 +30,18 @@
 
 .checkValue {
   color: hsl(var(--foreground));
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono-stack);
   font-size: var(--fs12);
 }
 
 .ok {
   color: var(--success);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .bad {
   color: var(--danger);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 @media (min-width: 640px) {

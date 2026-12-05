@@ -1,70 +1,73 @@
 .wrapper {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--fs14);
+  gap: 12px;
+  font-size: 13px;
   color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+
+.summary strong {
+  font-weight: 500;
+  color: hsl(var(--foreground));
 }
 
 .controls {
   display: flex;
   align-items: center;
-  gap: var(--s4);
+  gap: 4px;
+}
+
+.navButton,
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s;
 }
 
 .navButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s4);
-  padding: var(--s6) var(--s12);
-  border-radius: 0;
-  border: 1px solid hsl(var(--input));
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-  font-size: var(--fs14);
-  cursor: pointer;
-  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+  border-color: hsl(var(--input));
+  background: hsl(var(--card));
+  box-shadow: var(--shadow-btn);
 }
 
-.navButton:hover {
-  background: hsl(var(--muted));
-}
-
-.navButton:disabled {
-  opacity: 0.5;
-}
-
-.navIcon {
-  width: var(--s16);
-  height: var(--s16);
-}
-
-.ellipsis {
-  padding: var(--s6) var(--s8);
-  color: hsl(var(--muted-foreground));
-}
-
-.pageButton {
-  padding: var(--s6) var(--s12);
-  border-radius: 0;
-  border: 1px solid hsl(var(--input));
-  background: hsl(var(--background));
-  font-size: var(--fs14);
-  color: var(--Black);
-  cursor: pointer;
-  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
-}
-
+.navButton:hover:not(:disabled),
 .pageButton:hover {
   background: hsl(var(--muted));
 }
 
-.pageButtonActive {
-  background: hsl(var(--primary));
-  border-color: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
+.navButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
+.navIcon {
+  width: 15px;
+  height: 15px;
+}
+
+.ellipsis {
+  padding: 0 4px;
+  color: hsl(var(--subtle-foreground));
+}
+
+.pageButtonActive,
 .pageButtonActive:hover {
-  background: hsl(var(--primary));
+  border-color: hsl(var(--border));
+  background: hsl(var(--card));
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
 }

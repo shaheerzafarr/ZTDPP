@@ -11,7 +11,7 @@
   gap: var(--s6);
   padding: var(--s6);
   border: 1px solid hsl(var(--border));
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: hsl(var(--card));
 }
 
@@ -36,8 +36,9 @@
 }
 
 .navItem[data-active="true"] {
-  background: hsl(var(--primary) / 0.1);
-  color: hsl(var(--primary));
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  border: 1px solid hsl(var(--border));
 }
 
 .navIcon {

@@ -1,143 +1,104 @@
 /*
- * Theme tokens.
+ * ZTDPP theme tokens.
  *
- * Semantic tokens are stored as bare HSL channels ("175 84% 32%") rather than
- * finished colours, so callers can vary alpha: hsl(var(--primary) / 0.12).
- * Always wrap them: color: hsl(var(--primary)). The .dark block re-binds the
- * same names, so any rule built on them themes automatically.
+ * Direction: a forensic evidence console. Neutral, cool paper surfaces,
+ * hairline borders, ink typography and a single cobalt accent reserved for
+ * interaction (links, focus, active state). Colour is otherwise spent only on
+ * evidence semantics: verified / caution / failed.
+ *
+ * Semantic tokens are bare HSL channels ("222 62% 40%") so callers can vary
+ * alpha: hsl(var(--primary) / 0.12). Always wrap them in hsl().
  */
 
 :root {
-  /* Brand — Teal (trust, generosity) + Gold accent */
-  --color-primary: 190 100% 29%;
-  --color-primary-hover: 190 100% 24%;
-  --color-secondary: 210 40% 96%;
-  --color-dark: 222 47% 11%;
-  --color-text: 222 47% 11%;
-  --color-white: 0 0% 100%;
-  --color-secondary-light: 175 60% 90%;
-
-  /* Semantic surfaces */
-  --background: 216 33% 97%;
-  --foreground: 218 48% 12%;
+  /* ---- Surfaces & ink ---- */
+  --background: 220 20% 97.5%;
+  --foreground: 222 32% 11%;
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
+  --card-foreground: 222 32% 11%;
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --primary: 190 100% 29%;
+  --popover-foreground: 222 32% 11%;
+
+  --ink: 222 32% 11%;
+  --ink-foreground: 0 0% 100%;
+
+  /* Cobalt: the one interaction colour */
+  --primary: 222 62% 40%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 210 40% 96%;
-  --secondary-foreground: 222 47% 11%;
-  --muted: 214 32% 95%;
-  --muted-foreground: 216 15% 43%;
-  --accent: 35 95% 54%;
-  --accent-foreground: 30 90% 15%;
-  --destructive: 0 72% 51%;
+  --ring: 222 70% 50%;
+
+  --secondary: 220 16% 95.5%;
+  --secondary-foreground: 222 32% 11%;
+  --muted: 220 16% 95.5%;
+  --muted-foreground: 220 9% 41%;
+  --subtle-foreground: 220 8% 58%;
+
+  /* Neutral hover surface (shadcn semantics) */
+  --accent: 220 16% 94%;
+  --accent-foreground: 222 32% 11%;
+
+  --destructive: 3 72% 42%;
   --destructive-foreground: 0 0% 100%;
-  --border: 215 25% 87%;
-  --input: 215 25% 87%;
-  --ring: 190 100% 36%;
 
-  /* Sidebar — light card surface with teal active states */
-  --sidebar-background: 219 52% 9%;
-  --sidebar-foreground: 210 40% 96%;
-  --sidebar-primary: 187 84% 53%;
-  --sidebar-primary-foreground: 219 52% 9%;
-  --sidebar-accent: 218 39% 16%;
-  --sidebar-accent-foreground: 187 84% 70%;
-  --sidebar-border: 217 34% 19%;
-  --sidebar-ring: 187 84% 53%;
+  --border: 220 14% 89%;
+  --border-strong: 220 12% 80%;
+  --input: 220 13% 84%;
 
-  /* Brand scale */
-  --brand-50: #f0fdfa;
-  --brand-100: #ccfbf1;
-  --brand-200: #99f6e4;
-  --brand-300: #5eead4;
-  --brand-400: #2dd4bf;
-  --brand-500: #14b8a6;
-  --brand-600: #0d9488;
-  --brand-700: #0f766e;
-  --brand-800: #115e59;
-  --brand-900: #134e4a;
+  /* ---- Sidebar (light rail) ---- */
+  --sidebar-background: 220 20% 98.6%;
+  --sidebar-foreground: 222 20% 24%;
+  --sidebar-primary: 222 32% 11%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 220 16% 93.5%;
+  --sidebar-accent-foreground: 222 32% 11%;
+  --sidebar-border: 220 14% 89%;
+  --sidebar-ring: 222 70% 50%;
 
-  /* Gold accent scale */
-  --gold-50: #fffbeb;
-  --gold-100: #fef3c7;
-  --gold-200: #fde68a;
-  --gold-300: #fcd34d;
-  --gold-400: #fbbf24;
-  --gold-500: #f59e0b;
-  --gold-600: #d97706;
-  --gold-700: #b45309;
+  /* ---- Evidence semantics ---- */
+  --success: #17794a;
+  --success-bg: #eef7f2;
+  --success-border: #c9e5d5;
+  --warning: #9a5b06;
+  --warning-bg: #fcf6ea;
+  --warning-border: #efdcb3;
+  --danger: #b3261e;
+  --danger-bg: #fcf1f0;
+  --danger-border: #f1ccc8;
+  --info: #2747a6;
+  --info-bg: #eff3fb;
+  --info-border: #cdd8f1;
 
-  /* Status — each with a background and border companion */
-  --success: #16a34a;
-  --success-bg: #ecfdf5;
-  --success-border: #bbf7d0;
-  --warning: #d97706;
-  --warning-bg: #fffbeb;
-  --warning-border: #fde68a;
-  --danger: #dc2626;
-  --danger-bg: #fef2f2;
-  --danger-border: #fecaca;
-  --info: #2563eb;
-  --info-bg: #eff6ff;
-  --info-border: #bfdbfe;
+  /* Chart palette (hex, for SVG attributes that cannot read CSS vars) */
+  --chart-1: #2747a6;
+  --chart-2: #17794a;
+  --chart-3: #b7791f;
+  --chart-4: #6b7280;
 
-  /* Button tokens (per design) */
-  --Primary: #364775;
-  --Border-Grey: #dadfe7;
-  --Black: #04242d;
-
-  --error: #f15b5b;
-  --subtle: #94a3b8;
-  --slate: #334155;
-  --dark: #2e2d4f;
-
-  /* Blue Shades */
-  --blue-1: #0891b2;
-  --blue-2: #22d3ee;
-  --blue-3: #cffafe;
-  --blue-4: #d0e8fe;
-  --blue-5: #e2f1ff;
-  --blue-6: #c8d9e9;
-  --blue-7: #fafafb;
-  --blue-4-o10: rgba(208, 232, 254, 0.1);
-  --blue-4-o50: rgba(208, 232, 254, 0.5);
-
-  /* Black Shades */
-  --black: #000000;
-  --black-1: #1e1e1e;
-  --black-2: #454545;
-  --black-o10: rgba(0, 0, 0, 0.1);
-  --black-o28: rgba(30, 30, 30, 0.16);
-
-  /* White Shades */
+  /* ---- Legacy aliases kept for existing modules ---- */
+  --brand-200: #cdd8f1;
+  --brand-900: #14244f;
+  --gold-100: #fcf6ea;
+  --gold-500: #b7791f;
+  --error: #b3261e;
+  --subtle: hsl(var(--subtle-foreground));
+  --slate: hsl(var(--muted-foreground));
   --white: #ffffff;
-  --white-1: #eff7ff;
-  --white-2: #f9f9f9;
-  --white-3: #f8fcfe;
-  --white-4: #f8f8f8;
+  --black: #000000;
+  --Black: hsl(var(--foreground));
+  --Border-Grey: hsl(var(--border));
+  --Primary: hsl(var(--primary));
+  --gray-1: hsl(var(--muted-foreground));
+  --gray-3: hsl(var(--muted));
+  --gray-5: hsl(var(--border));
+  --gray-7: hsl(var(--muted-foreground));
+  --blue-1: #2747a6;
+  --blue-7: hsl(var(--muted));
+  --yellow-1: #b7791f;
 
-  /* Yellow / Orange Shades */
-  --yellow-1: #fcb630;
-  --orange-1: #f79009;
-
-  /* Gray Shades */
-  --gray-1: #696969;
-  --gray-2: #656565;
-  --gray-3: #dddddd;
-  --gray-4: #d1d1d1;
-  --gray-5: #dadfe7;
-  --gray-6: #e5e5e5;
-  --gray-7: #9a9ea6;
-  --gray-o42: rgba(105, 105, 105, 0.42);
-
-  /* Semantic aliases — resolve to the themed tokens above */
   --border-color: hsl(var(--border));
   --border-light: hsl(var(--border));
   --border-muted: hsl(var(--border));
-  --placeholder: hsl(var(--muted-foreground));
+  --placeholder: hsl(var(--subtle-foreground));
   --disabled-bg: hsl(var(--muted));
   --disabled-text: hsl(var(--muted-foreground));
   --dark-indigo: hsl(var(--foreground));
@@ -146,58 +107,26 @@
   --background-light: hsl(var(--muted));
   --text-muted: hsl(var(--muted-foreground));
   --off-white: hsl(var(--muted));
-  --purple-soft: hsl(var(--primary));
-  --purple-light: hsl(var(--secondary));
 
-  /* Radii */
-  --radius: 0.625rem;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: 97px;
-  --radius-card: 14px;
-  --radius-btn: 9px;
+  /* ---- Radii: restrained, consistent ---- */
+  --radius: 0.5rem;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-card: 8px;
+  --radius-btn: 6px;
   --radius-icon: 50%;
   --radius-pill: 9999px;
 
-  /* Elevation */
-  --shadow-card: 0 1px 2px rgba(8, 17, 31, 0.04), 0 12px 32px rgba(8, 17, 31, 0.045);
-  --shadow-btn: 0 5px 16px rgba(0, 127, 145, 0.22);
-  --shadow-popover: 0 18px 45px rgba(8, 17, 31, 0.14);
+  /* ---- Elevation: borders do the work, shadows only lift overlays ---- */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-raised: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-btn: 0 1px 2px rgba(16, 24, 40, 0.08);
+  --shadow-popover: 0 12px 32px -8px rgba(16, 24, 40, 0.16), 0 2px 6px rgba(16, 24, 40, 0.06);
 
   --spacing-base: 8px;
 
-  /* Scrollbar */
-  --scrollbar-thumb: hsl(var(--border));
+  --scrollbar-thumb: hsl(var(--border-strong));
   --scrollbar-track: transparent;
-}
-
-.dark {
-  --background: 220 25% 8%;
-  --foreground: 210 20% 95%;
-  --card: 220 25% 11%;
-  --card-foreground: 210 20% 95%;
-  --popover: 220 25% 11%;
-  --popover-foreground: 210 20% 95%;
-  --primary: 172 66% 40%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 220 20% 18%;
-  --secondary-foreground: 210 20% 95%;
-  --muted: 220 20% 15%;
-  --muted-foreground: 215 15% 60%;
-  --accent: 38 92% 50%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 62% 45%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 220 20% 18%;
-  --input: 220 20% 18%;
-  --ring: 172 66% 40%;
-  --sidebar-background: 220 25% 11%;
-  --sidebar-foreground: 210 15% 85%;
-  --sidebar-primary: 172 66% 40%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 20% 18%;
-  --sidebar-accent-foreground: 210 15% 85%;
-  --sidebar-border: 220 20% 18%;
-  --sidebar-ring: 172 66% 40%;
 }

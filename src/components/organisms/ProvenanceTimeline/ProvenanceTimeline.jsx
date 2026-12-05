@@ -54,7 +54,7 @@ export default function ProvenanceTimeline({ manifests = [], highlightManifestId
                   <span className={classes.version}>v{m.version}</span>
                   <OriginBadge origin={m.originType} />
                   {m.ledger?.status && <StatusBadge status={m.ledger.status} />}
-                  {isHighlight && <span className={classes.matchedTag}>matched</span>}
+                  {isHighlight && <span className={classes.matchedTag}>Matched</span>}
                 </div>
                 <span className={classes.date}>{formatDateTime(m.registeredAt)}</span>
               </div>

@@ -3,12 +3,16 @@ import { cn } from "@/lib/utils";
 import { CLASSIFICATIONS, MATCH_LABELS, ORIGINS, VERDICTS } from "@/resources/constants/ztdpp";
 import classes from "./ToneBadge.module.css";
 
-/** Generic pill. tone: success | info | warning | danger | neutral */
-export function ToneBadge({ tone = "neutral", children, className, size = "sm", dot = false }) {
+/** Sentence-case a raw enum value ("revoked" → "Revoked") without touching the rest. */
+const sentence = (value) =>
+  typeof value === "string" && value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+
+/** Status label. tone: success | info | warning | danger | neutral. `mono` renders an identifier verbatim. */
+export function ToneBadge({ tone = "neutral", children, className, size = "sm", dot = false, mono = false }) {
   return (
-    <span className={cn(classes.badge, className)} data-tone={tone} data-size={size}>
+    <span className={cn(classes.badge, mono && classes.mono, className)} data-tone={tone} data-size={size}>
       {dot && <span className={classes.dot} />}
-      {children}
+      {mono ? children : sentence(children)}
     </span>
   );
 }

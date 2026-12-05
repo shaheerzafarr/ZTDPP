@@ -21,18 +21,15 @@ body {
   height: 100%;
   max-width: 100vw;
   overflow-x: hidden;
-  scroll-behavior: smooth;
 }
 
 body {
-  background:
-    linear-gradient(hsl(var(--border) / 0.22) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--border) / 0.22) 1px, transparent 1px),
-    hsl(var(--background));
-  background-size: 32px 32px;
+  background: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: var(--font-inter), "Rubik", ui-sans-serif, system-ui, sans-serif;
-  font-size: var(--fs16);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: "ss01" on;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -42,8 +39,17 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  line-height: 1.25;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono-stack);
 }
 
 a {
@@ -51,119 +57,88 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
 ::selection {
-  background-color: var(--brand-200);
-  color: var(--brand-900);
+  background-color: hsl(var(--primary) / 0.16);
+  color: hsl(var(--foreground));
+}
+
+::placeholder {
+  color: hsl(var(--subtle-foreground));
+  opacity: 1;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: hsl(var(--foreground));
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
-  display: none;
+  opacity: 0.55;
 }
 
 /* Arabic text + RTL surfaces use the Arabic font stack */
 [dir="rtl"] body,
 .font-arabic {
-  font-family: var(--font-tajawal), var(--font-inter), sans-serif;
+  font-family: var(--font-tajawal), var(--font-sans), sans-serif;
+}
+
+/* Tabular figures wherever numbers are compared */
+table,
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Shared helpers ---------- */
-
-.containerFluid {
-  width: 100%;
-  max-width: 100%;
-  margin-inline: 0;
-  padding-inline: var(--s40);
-}
-
-@media (width > 1520px) {
-  .containerFluid {
-    max-width: 1440px;
-    margin-inline: auto;
-  }
-}
 
 .pointer {
   cursor: pointer;
 }
 
-.labelText {
-  color: hsl(var(--foreground));
-  font-size: var(--fs14);
-  font-weight: 500;
-}
-
 .required {
-  color: var(--error);
-}
-
-.errorText {
-  color: var(--error);
-  font-size: var(--fs12);
-  margin-top: var(--s4);
-}
-
-/* ---------- Typography scale ---------- */
-
-.text-display {
-  font-weight: 500;
-  font-size: 64.9px;
-  letter-spacing: 16.87px;
-}
-
-.text-h1 {
-  font-weight: 500;
-  font-size: 48.8px;
-  letter-spacing: 7.32px;
-}
-
-.text-h2 {
-  font-weight: 500;
-  font-size: 32.85px;
-  letter-spacing: 7.32px;
+  color: var(--danger);
 }
 
 /* ---------- Scrollbars ---------- */
 
-.scrollbar-thin {
+* {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-.scrollbar-thin::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
 
-.scrollbar-thin::-webkit-scrollbar-thumb {
+*::-webkit-scrollbar-thumb {
   background-color: var(--scrollbar-thumb);
+  border: 3px solid transparent;
   border-radius: var(--radius-pill);
+  background-clip: content-box;
 }
 
-.scrollbar-pill {
-  scrollbar-width: thin;
-  scrollbar-color: #023895 #023895;
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.scrollbar-pill::-webkit-scrollbar {
-  width: 8px;
-}
+/* ---------- Motion ---------- */
 
-.scrollbar-pill::-webkit-scrollbar-track,
-.scrollbar-pill::-webkit-scrollbar-thumb {
-  background: #023895;
-  border-radius: var(--radius-pill);
-}
-
-/* ---------- Animations ---------- */
-
-@keyframes ulfa-fade-in {
+@keyframes ztd-fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(2px);
   }
   to {
     opacity: 1;
@@ -172,67 +147,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .animate-fade-in {
-  animation: ulfa-fade-in 0.25s ease-out both;
+  animation: ztd-fade-in 0.2s ease-out both;
 }
 
-@keyframes ulfa-scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-scale-in {
-  animation: ulfa-scale-in 0.18s ease-out both;
-}
-
-/* ---------- Textures ---------- */
-
-.auth-wave-texture {
-  position: relative;
-  background-color: hsl(var(--sidebar-background));
-  background-image:
-    radial-gradient(circle at 18% 20%, hsl(var(--sidebar-primary) / 0.2), transparent 24%),
-    linear-gradient(hsl(var(--sidebar-foreground) / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--sidebar-foreground) / 0.045) 1px, transparent 1px);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: auto, 40px 40px, 40px 40px;
-  width: 100vw;
-  height: 100vh;
-}
-
-.auth-wave-texture > * {
-  position: relative;
-  z-index: 1;
-}
-
-.sidebar-texture {
-  position: relative;
-  background-color: hsl(var(--sidebar-background));
-  background-image:
-    linear-gradient(hsl(var(--sidebar-foreground) / 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--sidebar-foreground) / 0.025) 1px, transparent 1px),
-    radial-gradient(circle at 100% 0%, hsl(var(--sidebar-primary) / 0.12), transparent 32%);
-  background-size: 28px 28px, 28px 28px, auto;
-  background-repeat: no-repeat;
-}
-
-.sidebar-texture::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, hsl(var(--sidebar-primary)), transparent);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.sidebar-texture > * {
-  position: relative;
-  z-index: 1;
 }

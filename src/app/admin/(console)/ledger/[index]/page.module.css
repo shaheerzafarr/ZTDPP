@@ -1,7 +1,7 @@
 .index {
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs13);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono-stack);
   color: hsl(var(--foreground));
 }
 
@@ -21,7 +21,7 @@
   gap: var(--s8);
   padding: var(--s10) var(--s12);
   border: 1px solid hsl(var(--border));
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   font-size: var(--fs14);
   font-weight: 500;
   color: hsl(var(--foreground));

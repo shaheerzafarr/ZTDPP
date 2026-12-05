@@ -29,8 +29,8 @@
 
 /* ---- RenderGeneralTextCell ---- */
 .generalText {
-  font-size: var(--fs14);
-  text-transform: capitalize;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

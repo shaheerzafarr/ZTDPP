@@ -7,15 +7,13 @@
 .table {
   width: 100%;
   caption-side: bottom;
-  font-size: var(--fs14);
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .header {
-  background: var(--blue-7);
-}
-
-.header tr {
-  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--muted) / 0.6);
 }
 
 .body tr:last-child {
@@ -34,11 +32,11 @@
 
 .row {
   border-bottom: 1px solid hsl(var(--border));
-  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+  transition: background-color 0.1s;
 }
 
 .row:hover {
-  background: hsl(var(--muted) / 0.5);
+  background: hsl(var(--muted) / 0.55);
 }
 
 .row[data-state="selected"] {
@@ -46,14 +44,15 @@
 }
 
 .head {
-  height: var(--s36);
-  padding-left: var(--s16);
-  padding-right: var(--s16);
+  height: 36px;
+  padding: 0 16px;
+  border-bottom: 1px solid hsl(var(--border));
   text-align: left;
   vertical-align: middle;
-  font-size: var(--fs13);
+  font-size: 12px;
   font-weight: 500;
-  color: var(--gray-7);
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
 }
 
 .head:has([role="checkbox"]) {
@@ -61,7 +60,7 @@
 }
 
 .cell {
-  padding: var(--s14);
+  padding: 8px 16px;
   vertical-align: middle;
 }
 
@@ -70,7 +69,7 @@
 }
 
 .caption {
-  margin-top: var(--s16);
-  font-size: var(--fs14);
+  margin-top: 16px;
+  font-size: 13px;
   color: hsl(var(--muted-foreground));
 }

@@ -29,13 +29,14 @@ export default function Modal({
     <dialog ref={modalRef} open
       className={classes.overlay}
       onClick={(e) => { if (closeOnOverlayClick && e.target === modalRef.current) handleClose(); }}>
-      <div className={cn(classes.panel, sizeClasses[size], className)} onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}
+        className={cn(classes.panel, sizeClasses[size], className)} onClick={(e) => e.stopPropagation()}>
         {showHeader && (
           <div className={classes.header}>
             {title && <h2 className={classes.title}>{title}</h2>}
             {showCloseButton && (
-              <button type="button" onClick={handleClose} className={classes.closeButton}>
-                <X size={20} />
+              <button type="button" onClick={handleClose} className={classes.closeButton} aria-label="Close">
+                <X size={17} />
               </button>
             )}
           </div>

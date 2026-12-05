@@ -1,7 +1,7 @@
 .list {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
-  gap: var(--s12) var(--s24);
+  gap: 16px 28px;
   margin: 0;
 }
 
@@ -14,7 +14,7 @@
 }
 
 .dense {
-  gap: var(--s8) var(--s16);
+  gap: 14px 24px;
 }
 
 .row {
@@ -22,30 +22,34 @@
 }
 
 .label {
-  font-size: var(--fs11, 11px);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 500;
   color: hsl(var(--muted-foreground));
 }
 
 .value {
-  margin: 2px 0 0;
-  font-size: var(--fs14);
+  margin: 3px 0 0;
+  font-size: 13.5px;
   color: hsl(var(--foreground));
   overflow-wrap: anywhere;
 }
 
 .mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--fs12);
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
 }
 
 .empty {
-  color: hsl(var(--muted-foreground));
+  color: hsl(var(--subtle-foreground));
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
+  .list[data-columns="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
   .list[data-columns="2"],
   .list[data-columns="3"] {
     grid-template-columns: repeat(1, minmax(0, 1fr));

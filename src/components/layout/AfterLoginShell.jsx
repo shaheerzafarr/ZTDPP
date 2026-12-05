@@ -31,10 +31,10 @@ export default function AfterLoginShell({ children, mode = "user" }) {
   if (!allowed) return null;
 
   return (
-    <SidebarProvider defaultOpen style={{ "--sidebar-width": "16rem" }}>
+    <SidebarProvider defaultOpen style={{ "--sidebar-width": "15rem" }}>
       <div className={classes.shell}>
         <AppSidebar mode={mode} />
-        <AfterLoginHeader>{children}</AfterLoginHeader>
+        <AfterLoginHeader mode={mode}>{children}</AfterLoginHeader>
       </div>
     </SidebarProvider>
   );

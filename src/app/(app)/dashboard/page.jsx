@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
-import { Activity, Boxes, CheckCircle2, ChevronRight, Database, Fingerprint, KeyRound, ScanSearch, ShieldCheck } from "lucide-react";
+import { Activity, Boxes, Check, ChevronRight, KeyRound, ScanSearch, ShieldCheck } from "lucide-react";
 import {
   Area,
-  AreaChart,
   CartesianGrid,
+  ComposedChart,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -22,19 +23,25 @@ import CustomButton from "@/components/atoms/CustomButton/CustomButton";
 import AppTable from "@/components/organisms/AppTable";
 import { RenderGeneralTextCell } from "@/components/organisms/AppTable/tableHelper";
 import { MatchBadge, OriginBadge, VerdictBadge } from "@/components/molecules/ToneBadge/ToneBadge";
-import HashChip from "@/components/molecules/HashChip/HashChip";
 import useAxios from "@/interceptor/useAxios";
 import { extractItems, extractTotalRecords } from "@/resources/utils/apiResponse";
-import { formatDateTime, getDisplayName } from "@/resources/utils/helper";
+import { formatDate, formatDateTime, formatNumber, getDisplayName } from "@/resources/utils/helper";
 import { MATCH_LABELS, VERDICTS } from "@/resources/constants/ztdpp";
 import shared from "@/styles/shared.module.css";
 import classes from "./page.module.css";
 
-const greeting = () => {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
+const SERIES = [
+  { key: "verify", label: "Verifications", color: "#2747a6" },
+  { key: "register", label: "Registrations", color: "#17794a" },
+  { key: "lookup", label: "Lookups", color: "#9ca3af" },
+];
+
+const tooltipStyle = {
+  border: "1px solid hsl(220 14% 89%)",
+  borderRadius: 6,
+  boxShadow: "0 8px 24px -8px rgba(16,24,40,.18)",
+  fontSize: 12,
+  padding: "8px 10px",
 };
 
 export default function DashboardPage() {
@@ -98,10 +105,9 @@ export default function DashboardPage() {
         </div>
       ),
     },
-    { key: "trustScore", title: "Score", renderItem: ({ data }) => <span className={classes.score}>{data.trustScore}</span> },
+    { key: "trustScore", title: "Score", style: { width: 72 }, renderItem: ({ data }) => <span className={classes.score}>{data.trustScore}</span> },
     { key: "verdict", title: "Verdict", renderItem: ({ data }) => <VerdictBadge verdict={data.verdict} /> },
     { key: "provenanceMatch", title: "Provenance", renderItem: ({ data }) => <MatchBadge match={data.provenanceMatch} /> },
-    { key: "contentHash", title: "SHA-256", renderItem: ({ data }) => <HashChip value={data.contentHash} /> },
   ];
 
   const assetHeaders = [
@@ -111,128 +117,140 @@ export default function DashboardPage() {
       renderItem: ({ data }) => (
         <div>
           <RenderGeneralTextCell text={data.title || data.externalId || data.assetId.split(":").pop()} fontType="medium" />
-          <div className={classes.subCell}>v{data.versionCount} · {formatDateTime(data.createdAt)}</div>
+          <div className={classes.subCell}>v{data.versionCount} · {formatDate(data.createdAt)}</div>
         </div>
       ),
     },
-    { key: "origin", title: "Origin", renderItem: ({ data }) => <OriginBadge origin={data.currentOriginType} short /> },
-    { key: "hash", title: "Latest hash", renderItem: ({ data }) => <HashChip value={data.latestContentHash} /> },
+    { key: "origin", title: "Origin", style: { width: 1 }, renderItem: ({ data }) => <OriginBadge origin={data.currentOriginType} short /> },
   ];
+
+  const matchedPct = stats?.total
+    ? Math.round(
+        (100 *
+          Object.entries(stats.matches ?? {})
+            .filter(([m]) => m !== "none")
+            .reduce((sum, [, n]) => sum + n, 0)) /
+          stats.total,
+      )
+    : null;
+
+  const steps = [
+    { done: keys.total > 0, href: "/api-keys", title: "Create an API key", detail: "Credentials for your publishing platform." },
+    { done: assets.total > 0, href: "/docs", title: "Register content", detail: "Sign a manifest and anchor it in the ledger." },
+    { done: verifications.total > 0, href: "/verify", title: "Run a verification", detail: "Score an image against registered claims." },
+  ];
+  const stepsDone = steps.filter((st) => st.done).length;
 
   return (
     <div className={shared.stack}>
       <PageHeader
-        title="Trust workspace"
-        subtitle={`${greeting()}, ${user?.firstName ?? getDisplayName(user)}. Monitor the integrity and provenance of your digital assets.`}
-        actions={
-          <CustomButton onClick={() => router.push("/verify")} leftIcon={<ScanSearch size={16} />}>
-            Verify an image
-          </CustomButton>
-        }
+        title="Overview"
+        subtitle={`Signed in as ${getDisplayName(user) || "user"}. Integrity and provenance activity for your account.`}
       />
 
-      <div className={classes.systemStrip}>
-        <div className={classes.systemIntro}>
-          <span className={classes.liveDot} />
-          <span><strong>Evidence pipeline</strong> operational</span>
-        </div>
-        <div className={classes.systemSignals}>
-          <span><Fingerprint size={14} /> SHA-256 + pHash</span>
-          <span><Database size={14} /> Signed ledger proofs</span>
-          <span><CheckCircle2 size={14} /> 60 / 40 trust policy</span>
-        </div>
-      </div>
-
       <div className={shared.statsGrid}>
-        <StatsCard icon={<KeyRound />} label="Active API keys" value={keys.total} />
-        <StatsCard icon={<Boxes />} label="Registered assets" value={assets.total} />
-        <StatsCard icon={<Activity />} label="Verifications" value={verifications.total} />
-        <StatsCard icon={<ShieldCheck />} label="Trust average (30 days)" value={avgScore ?? "—"} />
+        <StatsCard icon={<Activity />} label="Verifications" value={loading ? "—" : formatNumber(verifications.total)} hint="All time" />
+        <StatsCard icon={<Boxes />} label="Registered assets" value={loading ? "—" : formatNumber(assets.total)} hint="Content lineages" />
+        <StatsCard icon={<ShieldCheck />} label="Average trust score" value={avgScore ?? "—"} hint="Last 30 days" />
+        <StatsCard icon={<KeyRound />} label="Active API keys" value={loading ? "—" : formatNumber(keys.total)} hint="Integration credentials" />
       </div>
 
       <SectionCard
         title="Verification outcomes"
-        description="Verdicts, provenance matches and pipeline latency for your verifications in the last 30 days."
+        description="Verdicts and provenance matches over the last 30 days."
       >
         {stats?.total ? (
           <div className={classes.outcomes}>
-            <ul className={classes.verdictList} aria-label="Verdict breakdown">
-              {Object.entries(VERDICTS).map(([key, meta]) => {
-                const count = stats.verdicts?.[key] ?? 0;
-                const pct = stats.verdictPercentages?.[key] ?? 0;
-                return (
-                  <li key={key} className={classes.verdictRow} title={`${meta.label}: ${count} (${pct}%)`}>
-                    <span className={classes.verdictLabel}>{meta.label}</span>
-                    <span className={classes.verdictTrack}>
-                      <span className={classes.verdictFill} data-tone={meta.tone} style={{ width: `${Math.max(pct, count ? 2 : 0)}%` }} />
-                    </span>
-                    <span className={classes.verdictValue}>
-                      {count} <span>{pct}%</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className={classes.outcomeMain}>
+              <div className={classes.stackBar} role="img" aria-label="Verdict distribution">
+                {Object.entries(VERDICTS).map(([key, meta]) => {
+                  const pct = stats.verdictPercentages?.[key] ?? 0;
+                  return pct > 0 ? (
+                    <span key={key} data-tone={meta.tone} style={{ width: `${pct}%` }} title={`${meta.label}: ${pct}%`} />
+                  ) : null;
+                })}
+              </div>
+              <table className={classes.verdictTable}>
+                <tbody>
+                  {Object.entries(VERDICTS).map(([key, meta]) => (
+                    <tr key={key}>
+                      <td>
+                        <span className={classes.swatch} data-tone={meta.tone} />
+                        {meta.label}
+                      </td>
+                      <td className={classes.num}>{formatNumber(stats.verdicts?.[key] ?? 0)}</td>
+                      <td className={classes.pct}>{stats.verdictPercentages?.[key] ?? 0}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <dl className={classes.kpis}>
               <div>
                 <dt>Verifications</dt>
-                <dd>{stats.total}</dd>
-              </div>
-              <div>
-                <dt>Avg. processing</dt>
-                <dd>{stats.averageProcessingMs != null ? `${Math.round(stats.averageProcessingMs)} ms` : "—"}</dd>
-              </div>
-              <div>
-                <dt>Avg. model latency</dt>
-                <dd>{stats.averageAiLatencyMs != null ? `${Math.round(stats.averageAiLatencyMs)} ms` : "—"}</dd>
+                <dd>{formatNumber(stats.total)}</dd>
               </div>
               <div>
                 <dt>Matched a manifest</dt>
+                <dd>{matchedPct}%</dd>
+              </div>
+              <div>
+                <dt>Avg. processing</dt>
                 <dd>
-                  {Math.round(
-                    (100 *
-                      Object.entries(stats.matches ?? {})
-                        .filter(([m]) => m !== "none")
-                        .reduce((sum, [, n]) => sum + n, 0)) /
-                      stats.total,
-                  )}
-                  %
+                  {stats.averageProcessingMs != null ? Math.round(stats.averageProcessingMs) : "—"}
+                  <small>ms</small>
                 </dd>
               </div>
+              <div>
+                <dt>Avg. model latency</dt>
+                <dd>
+                  {stats.averageAiLatencyMs != null ? Math.round(stats.averageAiLatencyMs) : "—"}
+                  <small>ms</small>
+                </dd>
+              </div>
+              <p className={classes.matchNote}>
+                {Object.entries(stats.matches ?? {})
+                  .map(([m, n]) => `${MATCH_LABELS[m] ?? m} ${n}`)
+                  .join(" · ")}
+              </p>
             </dl>
-            <p className={classes.matchNote}>
-              {Object.entries(stats.matches ?? {})
-                .map(([m, n]) => `${MATCH_LABELS[m] ?? m}: ${n}`)
-                .join(" · ")}
-            </p>
           </div>
         ) : (
           <p className={shared.muted}>{loading ? "Loading…" : "No verifications in the last 30 days."}</p>
         )}
       </SectionCard>
 
-      <SectionCard title="API activity" description="Registrations, verifications and lookups over the last 30 days.">
+      <SectionCard
+        title="API activity"
+        description="Daily requests across your keys, last 30 days."
+        actions={
+          <ul className={classes.legend}>
+            {SERIES.map((sr) => (
+              <li key={sr.key}>
+                <span style={{ background: sr.color }} />
+                {sr.label}
+              </li>
+            ))}
+          </ul>
+        }
+      >
         <div className={shared.chartWrap}>
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+            <ComposedChart data={series} margin={{ top: 8, right: 4, left: -22, bottom: 0 }}>
               <defs>
                 <linearGradient id="gVerify" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(175 84% 32%)" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="hsl(175 84% 32%)" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="gRegister" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2563eb" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#2563eb" stopOpacity={0} />
+                  <stop offset="0%" stopColor={SERIES[0].color} stopOpacity={0.12} />
+                  <stop offset="100%" stopColor={SERIES[0].color} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 24% 92%)" vertical={false} />
-              <XAxis dataKey="day" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} interval={4} />
-              <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={{ borderRadius: 10, fontSize: 12 }} />
-              <Area type="monotone" dataKey="verify" name="Verifications" stroke="hsl(175 84% 32%)" fill="url(#gVerify)" strokeWidth={2} />
-              <Area type="monotone" dataKey="register" name="Registrations" stroke="#2563eb" fill="url(#gRegister)" strokeWidth={2} />
-              <Area type="monotone" dataKey="lookup" name="Lookups" stroke="#f59e0b" fill="transparent" strokeWidth={1.5} strokeDasharray="4 3" />
-            </AreaChart>
+              <CartesianGrid stroke="hsl(220 14% 92%)" vertical={false} />
+              <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={{ stroke: "hsl(220 14% 89%)" }} interval={4} tickMargin={8} />
+              <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={false} allowDecimals={false} width={48} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: "hsl(220 12% 80%)", strokeWidth: 1 }} />
+              <Area type="monotone" dataKey="verify" name="Verifications" stroke={SERIES[0].color} fill="url(#gVerify)" strokeWidth={1.75} dot={false} activeDot={{ r: 3 }} />
+              <Line type="monotone" dataKey="register" name="Registrations" stroke={SERIES[1].color} strokeWidth={1.75} dot={false} activeDot={{ r: 3 }} />
+              <Line type="monotone" dataKey="lookup" name="Lookups" stroke={SERIES[2].color} strokeWidth={1.5} strokeDasharray="3 3" dot={false} activeDot={{ r: 3 }} />
+            </ComposedChart>
           </ResponsiveContainer>
         </div>
       </SectionCard>
@@ -250,9 +268,9 @@ export default function DashboardPage() {
           {!loading && verifications.items.length === 0 ? (
             <EmptyState
               compact
-              icon={<ScanSearch size={22} />}
+              icon={<ScanSearch />}
               title="No verifications yet"
-              description="Upload an image to get your first trust report."
+              description="Upload an image to produce your first trust report."
               action={<CustomButton onClick={() => router.push("/verify")}>Verify an image</CustomButton>}
             />
           ) : (
@@ -266,6 +284,22 @@ export default function DashboardPage() {
         </SectionCard>
 
         <div className={classes.rightColumn}>
+          {stepsDone < steps.length && (
+            <SectionCard title="Set up" actions={<span className={classes.progress}>{stepsDone} of {steps.length}</span>} padded={false}>
+              <ol className={classes.checklist}>
+                {steps.map((st) => (
+                  <li key={st.title} data-done={st.done}>
+                    <span className={classes.checkMark} aria-hidden="true">{st.done && <Check size={12} strokeWidth={2.5} />}</span>
+                    <div>
+                      <Link href={st.href}>{st.title}</Link>
+                      <p>{st.detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </SectionCard>
+          )}
+
           <SectionCard
             title="Latest assets"
             padded={false}
@@ -278,7 +312,7 @@ export default function DashboardPage() {
             {!loading && assets.items.length === 0 ? (
               <EmptyState
                 compact
-                icon={<Boxes size={22} />}
+                icon={<Boxes />}
                 title="Nothing registered"
                 description="Register content from the Assets page or through the API."
               />
@@ -290,20 +324,6 @@ export default function DashboardPage() {
                 onRowClick={(row) => router.push(`/assets/${encodeURIComponent(row.assetId)}`)}
               />
             )}
-          </SectionCard>
-
-          <SectionCard title="Get started">
-            <ol className={classes.checklist}>
-              <li data-done={keys.total > 0}>
-                <Link href="/api-keys">Create an API key</Link>
-              </li>
-              <li data-done={assets.total > 0}>
-                <Link href="/docs">Register content from your platform</Link>
-              </li>
-              <li data-done={verifications.total > 0}>
-                <Link href="/verify">Run a verification</Link>
-              </li>
-            </ol>
           </SectionCard>
         </div>
       </div>

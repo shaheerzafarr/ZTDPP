@@ -1,38 +1,48 @@
 .wrapper {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  gap: 14px;
 }
 
 .icon {
-  color: hsl(var(--destructive));
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-pill);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.icon[data-destructive="false"] {
+  border-color: hsl(var(--border));
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
 }
 
 .textBlock {
-  margin-top: var(--s20);
-  margin-bottom: var(--s32);
+  min-width: 0;
+  padding-top: 2px;
 }
 
 .heading {
-  font-size: var(--fs24);
+  margin-bottom: 4px;
+  font-size: 15px;
   font-weight: 600;
   color: hsl(var(--foreground));
-  margin-bottom: var(--s8);
 }
 
 .message {
-  font-size: var(--fs18);
-  font-weight: 500;
+  font-size: 13.5px;
+  line-height: 1.55;
   color: hsl(var(--muted-foreground));
 }
 
 .actions {
   display: flex;
-  gap: var(--s12);
-}
-
-.actionButton {
-  border-radius: var(--radius-pill);
-  min-width: 150px;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
 }

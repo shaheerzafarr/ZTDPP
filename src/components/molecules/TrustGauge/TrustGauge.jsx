@@ -6,7 +6,7 @@ import classes from "./TrustGauge.module.css";
 /**
  * Circular trust score gauge (0-100). Pure SVG, theme aware via tone tokens.
  */
-export default function TrustGauge({ score, size = 168, stroke = 12, label = "Trust score", sublabel, className }) {
+export default function TrustGauge({ score, size = 156, stroke = 8, label = "Trust score", sublabel, className }) {
   const value = typeof score === "number" ? Math.max(0, Math.min(100, score)) : null;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;

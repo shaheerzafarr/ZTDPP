@@ -40,7 +40,7 @@
 .actionItem {
   padding: var(--s12) var(--s14);
   border: 1px solid hsl(var(--border));
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   gap: var(--s8);

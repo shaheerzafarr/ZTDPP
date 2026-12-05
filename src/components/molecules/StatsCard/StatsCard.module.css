@@ -1,97 +1,71 @@
 .root {
-  position: relative;
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--s16);
-  overflow: hidden;
-  padding: var(--s20);
+  gap: 8px;
+  padding: 16px 18px;
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-card);
   background: hsl(var(--card));
   box-shadow: var(--shadow-card);
-  transition: box-shadow 0.2s;
-}
-
-.root:hover {
-  border-color: hsl(var(--primary) / 0.3);
-  box-shadow: 0 14px 32px rgba(8, 17, 31, 0.08);
-}
-
-.blob {
-  position: absolute;
-  top: -1.5rem;
-  right: -1.5rem;
-  width: 6rem;
-  height: 6rem;
-  border-radius: var(--radius-pill);
-  background: hsl(var(--primary) / 0.06);
-  border: 1px solid hsl(var(--primary) / 0.08);
-  pointer-events: none;
 }
 
 .header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
-.iconWrapper {
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+
+.icon {
   display: flex;
-  width: var(--s40);
-  height: var(--s40);
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid hsl(var(--primary) / 0.16);
-  border-radius: 0.65rem;
-  background: hsl(var(--primary) / 0.08);
+  color: hsl(var(--subtle-foreground));
 }
 
 .icon > svg {
-  width: var(--s20);
-  height: var(--s20);
-  color: hsl(var(--primary));
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+.value {
+  color: hsl(var(--foreground));
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.hint {
+  color: hsl(var(--muted-foreground));
 }
 
 .trend {
   display: inline-flex;
   align-items: center;
-  gap: var(--s4);
-  padding: var(--s4) var(--s10);
-  border-radius: var(--radius-pill);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  /* Default (neutral and any unrecognised direction) */
-  background: var(--warning-bg);
-  color: var(--warning);
+  gap: 2px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
 }
 
 .trend[data-trend="up"] {
-  background: var(--success-bg);
   color: var(--success);
 }
 
 .trend[data-trend="down"] {
-  background: var(--danger-bg);
   color: var(--danger);
-}
-
-.value {
-  color: hsl(var(--foreground));
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.025em;
-}
-
-.label {
-  margin-top: var(--s6);
-  color: hsl(var(--muted-foreground));
-  font-size: var(--fs12);
-  font-weight: 600;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-  line-height: 1.375;
 }

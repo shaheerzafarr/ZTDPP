@@ -1,7 +1,7 @@
 .index {
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs13);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono-stack);
   color: hsl(var(--foreground));
 }
 
@@ -32,7 +32,7 @@
 }
 
 .warning code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono-stack);
   font-size: var(--fs12);
 }
 
@@ -48,14 +48,12 @@
   gap: var(--s4);
   padding: var(--s10) var(--s12);
   border: 1px solid hsl(var(--border));
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 
 .auditLabel {
-  font-size: var(--fs11, 11px);
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: hsl(var(--muted-foreground));
 }
 
@@ -64,7 +62,7 @@
   align-items: center;
   gap: var(--s6);
   font-size: var(--fs16);
-  font-weight: 700;
+  font-weight: 600;
   color: hsl(var(--foreground));
 }
 

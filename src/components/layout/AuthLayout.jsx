@@ -1,62 +1,74 @@
 "use client";
 import React from "react";
-import { Fingerprint, Network, ShieldCheck } from "lucide-react";
 import { APP_CONFIG } from "@/config";
-import { cn } from "@/lib/utils";
+import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import classes from "./AuthLayout.module.css";
+
+/** Illustrative record shown beside the sign-in form. Static, labelled as a specimen. */
+const SPECIMEN = [
+  ["Content hash", "sha256:9f2c…41ab"],
+  ["Manifest", "urn:ztdpp:manifest:…7c1e"],
+  ["Signature", "Ed25519 · valid"],
+  ["Ledger", "Block 1,204 · Merkle proof valid"],
+];
 
 export default function AuthLayout({ children, badge }) {
   return (
-    <div className={cn("auth-wave-texture", classes.wrapper)}>
-      <div className={classes.inner}>
-        <aside className={classes.contextPanel}>
-          <div className={classes.brand}>
-            <span className={classes.brandMark} aria-hidden="true">
-              <ShieldCheck size={23} />
-            </span>
-            <span>
-              <span className={classes.brandName}>{APP_CONFIG.APP_NAME}</span>
-              <span className={classes.brandTag}>Zero Trust Digital Provenance</span>
-            </span>
-          </div>
-
-          <div className={classes.message}>
-            <p className={classes.eyebrow}>Trust infrastructure for digital media</p>
-            <h2>Verify origin. Detect change. Prove integrity.</h2>
-            <p>
-              Create a defensible chain of custody for every image, from its first
-              fingerprint to its latest verification.
-            </p>
-          </div>
-
-          <div>
-            <div className={classes.signalList}>
-              <div className={classes.signal}>
-                <Fingerprint size={18} />
-                <span><strong>Content fingerprints</strong>SHA-256 and perceptual matching</span>
-              </div>
-              <div className={classes.signal}>
-                <Network size={18} />
-                <span><strong>Signed provenance</strong>Ledger-backed evidence trails</span>
-              </div>
-            </div>
-            <div className={classes.systemState}>
-              <span className={classes.pulse} />
-              Verification network ready
-            </div>
-          </div>
-        </aside>
-
-        <main className={classes.formPanel}>
-          <div className={classes.mobileBrand}>
-            <span className={classes.brandMark}><ShieldCheck size={21} /></span>
+    <div className={classes.wrapper}>
+      <aside className={classes.contextPanel}>
+        <div className={classes.brand}>
+          <BrandMark size={30} inverted />
+          <span className={classes.brandText}>
             <span className={classes.brandName}>{APP_CONFIG.APP_NAME}</span>
+            <span className={classes.brandTag}>Zero Trust Digital Provenance Platform</span>
+          </span>
+        </div>
+
+        <div className={classes.message}>
+          <h2>Evidence-grade provenance for digital images.</h2>
+          <p>
+            Register what an image is and where it came from, anchor the claim in a signed ledger, and
+            verify any copy against it with explainable trust scoring.
+          </p>
+        </div>
+
+        <figure className={classes.specimen} aria-label="Example verification record">
+          <figcaption className={classes.specimenHead}>
+            <span>Verification record</span>
+            <span className={classes.specimenTag}>Specimen</span>
+          </figcaption>
+          <dl className={classes.specimenBody}>
+            {SPECIMEN.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className={classes.specimenFoot}>
+            <span className={classes.verdict}>Trusted</span>
+            <span className={classes.score}>
+              Trust score <strong>92</strong>
+            </span>
+          </div>
+        </figure>
+
+        <p className={classes.legal}>
+          Records a publisher&apos;s declaration and the evidence around it. It does not by itself prove copyright or authorship.
+        </p>
+      </aside>
+
+      <main className={classes.formPanel}>
+        <div className={classes.formInner}>
+          <div className={classes.mobileBrand}>
+            <BrandMark size={28} />
+            <span className={classes.mobileBrandName}>{APP_CONFIG.APP_NAME}</span>
           </div>
           {badge && <span className={classes.badge}>{badge}</span>}
-          <div className={classes.card}>{children}</div>
-          <p className={classes.securityNote}>Protected by encrypted sessions and zero-trust access controls.</p>
-        </main>
-      </div>
+          {children}
+        </div>
+        <p className={classes.securityNote}>Sessions use HTTP-only cookies and origin-checked requests.</p>
+      </main>
     </div>
   );
 }

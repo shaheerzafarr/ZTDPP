@@ -2,6 +2,7 @@
 
 import CustomButton from "@/components/atoms/CustomButton/CustomButton";
 import CustomInput from "@/components/atoms/CustomInput/CustomInput";
+import { APP_CONFIG } from "@/config";
 import AuthLayout from "@/components/layout/AuthLayout";
 import useAxios from "@/interceptor/useAxios";
 import { zodValidate } from "@/lib/zodValidate";
@@ -65,8 +66,8 @@ export default function LoginPage() {
   return (
     <AuthLayout>
       <div className={classes.header}>
-        <h1 className={classes.title}>Access your trust workspace</h1>
-        <p className={classes.subtitle}>Continue to your provenance records, verification reports, and API controls.</p>
+        <h1 className={classes.title}>Sign in to {APP_CONFIG.APP_NAME}</h1>
+        <p className={classes.subtitle}>Access your verification reports, registered assets and API keys.</p>
       </div>
 
       <form onSubmit={formik.handleSubmit} className={classes.form}>

@@ -6,19 +6,21 @@
 
 .wrapper {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: var(--s16);
+  gap: 12px;
 }
 
-.card {
-  overflow: visible;
+/* Framed when standalone; SectionCard strips the frame via [data-table-frame]. */
+.card.card {
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
   border-radius: var(--radius-card);
-  border: 0;
   background: hsl(var(--card));
   box-shadow: var(--shadow-card);
 }
 
-.cardContent {
+.cardContent.cardContent {
   padding: 0;
 }
 
@@ -26,55 +28,48 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-top: var(--s64);
-  padding-bottom: var(--s64);
+  min-height: 200px;
 }
 
 .loader {
-  height: 35vh;
-  width: var(--s32);
-  color: hsl(var(--primary));
-  animation: appTableSpin 1s linear infinite;
+  width: 20px;
+  height: 20px;
+  color: hsl(var(--subtle-foreground));
+  animation: appTableSpin 0.8s linear infinite;
 }
 
 .thead {
-  background: hsl(var(--muted) / 0.2);
+  background: hsl(var(--muted) / 0.6);
 }
 
 .dragHead {
-  height: auto;
-  width: var(--s32);
-  padding: var(--s12) var(--s8);
+  width: 32px;
+  padding: 0 8px;
 }
 
-.th {
-  height: auto;
-  padding: var(--s12);
-  font-size: var(--fs12);
+.th,
+.thActions {
+  height: 36px;
+  padding: 0 16px;
+  border-bottom: 1px solid hsl(var(--border));
+  font-size: 12px;
   font-weight: 500;
-  text-transform: uppercase;
-  color: var(--slate);
-  letter-spacing: 0.025em;
+  letter-spacing: 0.01em;
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
 }
 
 .thActions {
-  height: auto;
-  padding: var(--s12);
   text-align: right;
-  font-size: var(--fs12);
-  font-weight: 500;
-  text-transform: uppercase;
-  color: var(--slate);
-  letter-spacing: 0.025em;
 }
 
 .row {
   border-bottom: 1px solid hsl(var(--border));
-  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+  transition: background-color 0.1s;
 }
 
 .row:hover {
-  background: hsl(var(--primary) / 0.04);
+  background: hsl(var(--muted) / 0.55);
 }
 
 .row:last-child {
@@ -85,8 +80,13 @@
   cursor: pointer;
 }
 
+.rowClickable:focus-visible {
+  outline: 2px solid hsl(var(--ring) / 0.6);
+  outline-offset: -2px;
+}
+
 .rowDropTarget {
-  border-top: 2px solid hsl(var(--primary));
+  box-shadow: inset 0 2px 0 hsl(var(--primary));
 }
 
 .rowDragging {
@@ -94,16 +94,15 @@
 }
 
 .dragCell {
-  width: var(--s32);
-  padding-left: var(--s8);
-  padding-right: var(--s8);
+  width: 32px;
+  padding: 0 8px;
   vertical-align: middle;
 }
 
 .dragHandle {
-  width: var(--s16);
-  height: var(--s16);
-  color: hsl(var(--muted-foreground));
+  width: 16px;
+  height: 16px;
+  color: hsl(var(--subtle-foreground));
   cursor: grab;
 }
 
@@ -112,12 +111,14 @@
 }
 
 .cell {
-  padding: var(--s12);
+  height: 52px;
+  padding: 8px 16px;
+  font-size: 13.5px;
   vertical-align: middle;
 }
 
 .actionsCell {
-  padding: var(--s12);
+  padding: 8px 16px;
   text-align: right;
   vertical-align: middle;
 }
@@ -126,12 +127,25 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--s8);
+  gap: 4px;
+}
+
+.actionsInner > button {
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+.actionsInner > button:hover {
+  background: hsl(var(--muted));
 }
 
 .emptyCell {
-  padding-top: var(--s48);
-  padding-bottom: var(--s48);
+  padding: 48px 16px;
   text-align: center;
+  font-size: 13.5px;
   color: hsl(var(--muted-foreground));
 }

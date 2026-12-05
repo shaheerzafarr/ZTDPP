@@ -196,6 +196,7 @@ export default function AdminUsersPage() {
         setShow={(v) => !v && setConfirm(null)}
         loading={busy}
         text={confirm?.status === "active" ? "Deactivate this user?" : "Activate this user?"}
+        destructive={confirm?.status === "active"}
         message={
           confirm?.status === "active"
             ? `${getDisplayName(confirm)} will no longer be able to sign in. Their API keys keep working until revoked.`

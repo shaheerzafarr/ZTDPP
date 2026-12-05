@@ -1,17 +1,18 @@
-import { Inter, Plus_Jakarta_Sans, Tajawal } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Tajawal } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 
-const inter = Inter({
-  variable: "--font-inter",
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -39,7 +40,7 @@ export default function RootLayout({ children }) {
       lang="en"
       dir="ltr"
       suppressHydrationWarning
-      className={`${inter.variable} ${jakarta.variable} ${tajawal.variable}`}
+      className={`${plexSans.variable} ${plexMono.variable} ${tajawal.variable}`}
     >
       <body>
         <Providers>{children}</Providers>

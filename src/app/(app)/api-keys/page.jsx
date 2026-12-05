@@ -98,7 +98,7 @@ export default function ApiKeysPage() {
       renderItem: ({ data }) => (
         <div className={classes.scopes}>
           {(data.scopes ?? []).map((s) => (
-            <ToneBadge key={s} tone="neutral">
+            <ToneBadge key={s} tone="neutral" mono>
               {s}
             </ToneBadge>
           ))}
@@ -394,18 +394,18 @@ function KeyUsageModal({ apiKey, onClose }) {
           <div className={shared.chartWrap}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} barCategoryGap={2}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 24% 92%)" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} interval={4} />
-                <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
+                <CartesianGrid stroke="hsl(220 14% 92%)" vertical={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={{ stroke: "hsl(220 14% 89%)" }} interval={4} tickMargin={8} />
+                <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
-                  cursor={{ fill: "hsl(214 24% 92% / 0.5)" }}
-                  contentStyle={{ borderRadius: 10, fontSize: 12 }}
+                  cursor={{ fill: "hsl(220 16% 95.5%)" }}
+                  contentStyle={{ border: "1px solid hsl(220 14% 89%)", borderRadius: 6, fontSize: 12, boxShadow: "0 8px 24px -8px rgba(16,24,40,.18)" }}
                   formatter={(value, _name, item) => [
                     `${value} (${item.payload.errors} errors)`,
                     "Requests",
                   ]}
                 />
-                <Bar dataKey="requests" name="Requests" fill="hsl(175 84% 32%)" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                <Bar dataKey="requests" name="Requests" fill="#2747a6" radius={[2, 2, 0, 0]} maxBarSize={16} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -32,11 +32,11 @@ export default function AppTable({
 
   return (
     <div className={classes.wrapper}>
-      <Card className={classes.card}>
+      <Card className={classes.card} data-table-frame="">
         <CardContent className={classes.cardContent}>
           {loading ? (
             <div className={classes.loaderWrap}>
-              <Loader2 className={classes.loader} />
+              <Loader2 className={classes.loader} aria-label="Loading" />
             </div>
           ) : (
             <Table>
@@ -108,7 +108,9 @@ export default function AppTable({
         </CardContent>
       </Card>
       {onPageChange && totalPages > 1 && (
-        <Pagination currentPage={page} totalPages={totalPages} limitPerPage={limitPerPage} onPageChange={onPageChange} />
+        <div data-table-pagination="">
+          <Pagination currentPage={page} totalPages={totalPages} totalRecords={totalRecords} limitPerPage={limitPerPage} onPageChange={onPageChange} />
+        </div>
       )}
     </div>
   );
