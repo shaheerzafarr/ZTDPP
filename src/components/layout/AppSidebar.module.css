@@ -1,3 +1,9 @@
+/*
+ * Black rail. Layers, top to bottom: fine film grain, a soft light sheen in
+ * the top-left corner, a faint diagonal weave and a deep vertical gradient.
+ * Text is a white-to-grey scale; the active item is lit, not coloured.
+ */
+
 .sidebarRoot {
   border: none;
   background: transparent;
@@ -9,15 +15,49 @@
 }
 
 .aside {
+  position: relative;
+  isolation: isolate;
   display: flex;
   height: 100%;
   min-height: 0;
   width: 100%;
   flex-direction: column;
   overflow: hidden;
-  background: hsl(var(--sidebar-background));
   color: hsl(var(--sidebar-foreground));
-  border-right: 1px solid hsl(var(--sidebar-border));
+  background-color: hsl(0 0% 4.5%);
+  background-image:
+    var(--texture-grain-dark),
+    radial-gradient(120% 55% at 0% 0%, hsl(0 0% 100% / 0.075), transparent 62%),
+    radial-gradient(90% 40% at 100% 100%, hsl(0 0% 100% / 0.035), transparent 65%),
+    linear-gradient(180deg, hsl(0 0% 8%) 0%, hsl(0 0% 4%) 55%, hsl(0 0% 2.5%) 100%);
+  border-right: 1px solid hsl(0 0% 100% / 0.07);
+}
+
+/* Diagonal weave: barely-there hatching that catches the light */
+.aside::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    135deg,
+    hsl(0 0% 100% / 0.018) 0 1px,
+    transparent 1px 7px
+  );
+  mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
+}
+
+/* Bevel: a hairline highlight down the inner edge */
+.aside::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.14), hsl(0 0% 100% / 0.02) 60%, transparent);
 }
 
 /* ---- Brand ---- */
@@ -25,10 +65,17 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 56px;
+  height: 60px;
   flex-shrink: 0;
   padding: 0 16px;
-  border-bottom: 1px solid hsl(var(--sidebar-border));
+  border-bottom: 1px solid hsl(0 0% 100% / 0.07);
+}
+
+.brandMark {
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 1px hsl(0 0% 100% / 0.12),
+    0 6px 16px -6px hsl(0 0% 100% / 0.25);
 }
 
 .brandText {
@@ -41,14 +88,16 @@
 .brandName {
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: hsl(var(--foreground));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
 }
 
 .brandTag {
-  margin-top: 1px;
-  font-size: 12px;
-  color: hsl(var(--muted-foreground));
+  margin-top: 2px;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: hsl(0 0% 52%);
 }
 
 /* ---- Navigation ---- */
@@ -57,9 +106,10 @@
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
   overflow-y: auto;
-  padding: 16px 10px;
+  padding: 18px 10px;
+  scrollbar-color: hsl(0 0% 100% / 0.14) transparent;
 }
 
 .group {
@@ -69,18 +119,29 @@
 }
 
 .groupLabel {
-  padding: 0 10px 6px;
-  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 7px;
+  font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: hsl(var(--subtle-foreground));
+  color: hsl(0 0% 44%);
+}
+
+/* Hairline that trails each section label */
+.groupLabel::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, hsl(0 0% 100% / 0.1), transparent);
 }
 
 .groupItems {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .navLink {
@@ -88,30 +149,34 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 32px;
+  height: 34px;
   padding: 0 10px;
   border-radius: var(--radius-md);
   font-size: 13.5px;
   font-weight: 450;
-  color: hsl(var(--sidebar-foreground));
-  transition: background-color 0.12s, color 0.12s;
+  color: hsl(0 0% 70%);
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
 
 .navLink:hover {
-  background: hsl(var(--sidebar-accent));
-  color: hsl(var(--sidebar-accent-foreground));
+  background: hsl(0 0% 100% / 0.055);
+  color: #fff;
 }
 
 .navLinkActive,
 .navLinkActive:hover {
-  background: hsl(var(--card));
-  color: hsl(var(--foreground));
+  color: #fff;
   font-weight: 500;
+  background: linear-gradient(90deg, hsl(0 0% 100% / 0.13), hsl(0 0% 100% / 0.035));
   box-shadow:
-    0 0 0 1px hsl(var(--border)),
-    0 1px 2px rgba(16, 24, 40, 0.05);
+    inset 0 0 0 1px hsl(0 0% 100% / 0.09),
+    inset 0 1px 0 hsl(0 0% 100% / 0.08);
 }
 
+/* Lit edge marker */
 .navLinkActive::before {
   content: "";
   position: absolute;
@@ -120,27 +185,30 @@
   bottom: 8px;
   width: 2px;
   border-radius: 0 2px 2px 0;
-  background: hsl(var(--primary));
+  background: #fff;
+  box-shadow: 0 0 10px 1px hsl(0 0% 100% / 0.45);
 }
 
 .navIcon {
   height: 16px;
   width: 16px;
   flex-shrink: 0;
-  color: hsl(var(--muted-foreground));
+  color: hsl(0 0% 48%);
+  transition: color 0.15s;
 }
 
+.navLink:hover .navIcon,
 .navLinkActive .navIcon {
-  color: hsl(var(--foreground));
+  color: #fff;
 }
 
 .secondary {
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   padding: 8px 10px;
-  border-top: 1px solid hsl(var(--sidebar-border));
+  border-top: 1px solid hsl(0 0% 100% / 0.07);
 }
 
 /* ---- Account ---- */
@@ -149,23 +217,27 @@
   flex-shrink: 0;
   align-items: center;
   gap: 10px;
-  padding: 12px 12px 12px 16px;
-  border-top: 1px solid hsl(var(--sidebar-border));
+  padding: 12px 12px 14px 16px;
+  border-top: 1px solid hsl(0 0% 100% / 0.07);
+  background: linear-gradient(180deg, transparent, hsl(0 0% 100% / 0.025));
 }
 
 .avatar {
   display: grid;
-  height: 30px;
-  width: 30px;
+  height: 32px;
+  width: 32px;
   flex-shrink: 0;
   place-items: center;
   border-radius: var(--radius-pill);
-  background: hsl(var(--muted));
-  border: 1px solid hsl(var(--border));
+  /* Brushed silver */
+  background: linear-gradient(145deg, #fafafa 0%, #bdbdbd 55%, #8f8f8f 100%);
+  box-shadow:
+    0 0 0 1px hsl(0 0% 100% / 0.18),
+    inset 0 1px 0 hsl(0 0% 100% / 0.7);
   font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: hsl(var(--foreground));
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  color: #0a0a0a;
 }
 
 .accountInfo {
@@ -183,12 +255,12 @@
 .accountName {
   font-size: 13px;
   font-weight: 500;
-  color: hsl(var(--foreground));
+  color: #fff;
 }
 
 .accountMeta {
   font-size: 12px;
-  color: hsl(var(--muted-foreground));
+  color: hsl(0 0% 50%);
 }
 
 .logout {
@@ -200,15 +272,18 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: hsl(var(--muted-foreground));
+  color: hsl(0 0% 55%);
   cursor: pointer;
-  transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 }
 
 .logout:hover {
-  border-color: hsl(var(--border));
-  background: hsl(var(--card));
-  color: hsl(var(--foreground));
+  border-color: hsl(0 0% 100% / 0.12);
+  background: hsl(0 0% 100% / 0.07);
+  color: #fff;
 }
 
 .logout:disabled {

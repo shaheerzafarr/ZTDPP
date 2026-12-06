@@ -3,8 +3,8 @@
  * wax seal; the inset tick is the attestation. Pure SVG, inherits no colour.
  */
 export default function BrandMark({ size = 28, className, inverted = false }) {
-  const tile = inverted ? "#ffffff" : "hsl(222 32% 11%)";
-  const glyph = inverted ? "hsl(222 32% 11%)" : "#ffffff";
+  const tile = inverted ? "#ffffff" : "#0a0a0a";
+  const glyph = inverted ? "#0a0a0a" : "#ffffff";
   return (
     <svg
       width={size}

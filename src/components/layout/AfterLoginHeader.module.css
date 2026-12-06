@@ -1,6 +1,10 @@
 .inset {
   min-width: 0;
-  background: hsl(var(--background));
+  /* Paper workspace: grain over a faint evidence dot grid */
+  background-color: hsl(var(--background));
+  background-image: var(--texture-grain), var(--texture-dots);
+  background-size: auto, 22px 22px;
+  background-attachment: fixed, fixed;
 }
 
 /* ---- Top bar ---- */
@@ -15,8 +19,8 @@
   height: 56px;
   padding: 0 24px;
   border-bottom: 1px solid hsl(var(--border));
-  background: hsl(var(--card) / 0.92);
-  backdrop-filter: saturate(1.4) blur(8px);
+  background: hsl(var(--card) / 0.86);
+  backdrop-filter: blur(10px);
 }
 
 .left {

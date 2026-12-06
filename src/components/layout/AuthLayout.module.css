@@ -13,8 +13,14 @@
   flex-direction: column;
   gap: 40px;
   padding: 40px clamp(32px, 5vw, 72px);
-  background: hsl(222 32% 9%);
-  color: hsl(220 20% 92%);
+  background-color: hsl(0 0% 4.5%);
+  background-image:
+    var(--texture-grain-dark),
+    radial-gradient(90% 55% at 0% 0%, hsl(0 0% 100% / 0.08), transparent 62%),
+    radial-gradient(70% 45% at 100% 100%, hsl(0 0% 100% / 0.04), transparent 65%),
+    repeating-linear-gradient(135deg, hsl(0 0% 100% / 0.016) 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, hsl(0 0% 8%), hsl(0 0% 3%));
+  color: hsl(0 0% 92%);
 }
 
 .brand {
@@ -38,7 +44,7 @@
 
 .brandTag {
   font-size: 12px;
-  color: hsl(220 12% 62%);
+  color: hsl(0 0% 62%);
 }
 
 .message {
@@ -58,16 +64,16 @@
   margin-top: 16px;
   font-size: 15px;
   line-height: 1.65;
-  color: hsl(220 12% 66%);
+  color: hsl(0 0% 66%);
 }
 
 /* ---- Specimen record ---- */
 .specimen {
   max-width: 30rem;
   margin: 0;
-  border: 1px solid hsl(222 22% 20%);
+  border: 1px solid hsl(0 0% 20%);
   border-radius: var(--radius-lg);
-  background: hsl(222 28% 12%);
+  background: hsl(0 0% 12%);
   overflow: hidden;
 }
 
@@ -76,20 +82,20 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  border-bottom: 1px solid hsl(222 22% 20%);
+  border-bottom: 1px solid hsl(0 0% 20%);
   font-size: 12px;
   font-weight: 500;
-  color: hsl(220 14% 78%);
+  color: hsl(0 0% 78%);
 }
 
 .specimenTag {
   padding: 1px 6px;
-  border: 1px solid hsl(222 18% 28%);
+  border: 1px solid hsl(0 0% 28%);
   border-radius: var(--radius-sm);
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: hsl(220 10% 58%);
+  color: hsl(0 0% 58%);
 }
 
 .specimenBody {
@@ -104,7 +110,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 7px 0;
-  border-bottom: 1px dashed hsl(222 20% 19%);
+  border-bottom: 1px dashed hsl(0 0% 19%);
   font-size: 12.5px;
 }
 
@@ -113,7 +119,7 @@
 }
 
 .specimenBody dt {
-  color: hsl(220 10% 58%);
+  color: hsl(0 0% 58%);
 }
 
 .specimenBody dd {
@@ -123,7 +129,7 @@
   white-space: nowrap;
   font-family: var(--font-mono-stack);
   font-size: 12px;
-  color: hsl(220 18% 86%);
+  color: hsl(0 0% 86%);
 }
 
 .specimenFoot {
@@ -131,8 +137,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  border-top: 1px solid hsl(222 22% 20%);
-  background: hsl(222 28% 10.5%);
+  border-top: 1px solid hsl(0 0% 20%);
+  background: hsl(0 0% 10.5%);
   font-size: 12.5px;
 }
 
@@ -153,7 +159,7 @@
 }
 
 .score {
-  color: hsl(220 10% 58%);
+  color: hsl(0 0% 58%);
 }
 
 .score strong {
@@ -167,7 +173,7 @@
   max-width: 30rem;
   font-size: 12px;
   line-height: 1.6;
-  color: hsl(220 10% 50%);
+  color: hsl(0 0% 50%);
 }
 
 /* ---- Form panel ---- */

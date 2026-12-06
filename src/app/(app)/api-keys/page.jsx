@@ -394,18 +394,18 @@ function KeyUsageModal({ apiKey, onClose }) {
           <div className={shared.chartWrap}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} barCategoryGap={2}>
-                <CartesianGrid stroke="hsl(220 14% 92%)" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={{ stroke: "hsl(220 14% 89%)" }} interval={4} tickMargin={8} />
+                <CartesianGrid stroke="hsl(0 0% 92%)" vertical={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={{ stroke: "hsl(0 0% 89%)" }} interval={4} tickMargin={8} />
                 <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
-                  cursor={{ fill: "hsl(220 16% 95.5%)" }}
-                  contentStyle={{ border: "1px solid hsl(220 14% 89%)", borderRadius: 6, fontSize: 12, boxShadow: "0 8px 24px -8px rgba(16,24,40,.18)" }}
+                  cursor={{ fill: "hsl(0 0% 95.5%)" }}
+                  contentStyle={{ border: "1px solid hsl(0 0% 89%)", borderRadius: 6, fontSize: 12, boxShadow: "0 8px 24px -8px rgba(16,24,40,.18)" }}
                   formatter={(value, _name, item) => [
                     `${value} (${item.payload.errors} errors)`,
                     "Requests",
                   ]}
                 />
-                <Bar dataKey="requests" name="Requests" fill="#2747a6" radius={[2, 2, 0, 0]} maxBarSize={16} />
+                <Bar dataKey="requests" name="Requests" fill="#171717" radius={[2, 2, 0, 0]} maxBarSize={16} />
               </BarChart>
             </ResponsiveContainer>
           </div>

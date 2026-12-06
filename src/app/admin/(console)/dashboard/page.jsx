@@ -51,15 +51,15 @@ const PERIODS = [
 const MATCH_TONES = { exact: "success", near: "warning", none: "neutral" };
 
 const TOOLTIP_STYLE = {
-  border: "1px solid hsl(220 14% 89%)",
+  border: "1px solid hsl(0 0% 89%)",
   borderRadius: 6,
   boxShadow: "0 8px 24px -8px rgba(16,24,40,.18)",
   fontSize: 12,
   padding: "8px 10px",
 };
-const GRID_STROKE = "hsl(220 14% 92%)";
+const GRID_STROKE = "hsl(0 0% 92%)";
 const AXIS_TICK = { fontSize: 11, fill: "#6b7280" };
-const TEAL = "#2747a6"; // primary series (cobalt)
+const TEAL = "#171717"; // primary series (ink)
 const BLUE = "#17794a"; // registrations (evidence green)
 const AMBER = "#b7791f"; // trust score line
 
@@ -245,7 +245,7 @@ export default function AdminDashboardPage() {
                     <CartesianGrid stroke={GRID_STROKE} vertical={false} />
                     <XAxis dataKey="day" tick={AXIS_TICK} tickLine={false} axisLine={false} interval={tickInterval} />
                     <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "hsl(220 16% 95.5%)" }} />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "hsl(0 0% 95.5%)" }} />
                     <Bar dataKey="count" name="Registrations" fill={BLUE} radius={[2, 2, 0, 0]} maxBarSize={22} />
                   </BarChart>
                 </ResponsiveContainer>

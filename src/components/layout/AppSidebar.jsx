@@ -119,7 +119,7 @@ export function AppSidebar({ mode = "user" }) {
     <Sidebar collapsible="offcanvas" className={classes.sidebarRoot}>
       <aside className={classes.aside}>
         <div className={classes.brand}>
-          <BrandMark size={28} />
+          <BrandMark size={28} inverted className={classes.brandMark} />
           <span className={classes.brandText}>
             <span className={classes.brandName}>{APP_CONFIG.APP_NAME}</span>
             <span className={classes.brandTag}>

@@ -1,9 +1,9 @@
 .root {
-  border: 1px solid hsl(222 25% 18%);
+  border: 1px solid hsl(0 0% 18%);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: hsl(222 30% 9%);
-  color: hsl(220 20% 88%);
+  background: hsl(0 0% 9%);
+  color: hsl(0 0% 88%);
 }
 
 .bar {
@@ -12,14 +12,14 @@
   justify-content: space-between;
   height: 36px;
   padding: 0 8px 0 14px;
-  border-bottom: 1px solid hsl(222 25% 16%);
-  background: hsl(222 28% 11%);
+  border-bottom: 1px solid hsl(0 0% 16%);
+  background: hsl(0 0% 11%);
 }
 
 .title {
   font-family: var(--font-mono-stack);
   font-size: 11.5px;
-  color: hsl(220 12% 62%);
+  color: hsl(0 0% 62%);
 }
 
 .copy {
@@ -31,7 +31,7 @@
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: hsl(220 14% 72%);
+  color: hsl(0 0% 72%);
   font-size: 12px;
   cursor: pointer;
   transition: background-color 0.12s, color 0.12s;

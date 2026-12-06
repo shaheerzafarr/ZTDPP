@@ -31,13 +31,13 @@ import shared from "@/styles/shared.module.css";
 import classes from "./page.module.css";
 
 const SERIES = [
-  { key: "verify", label: "Verifications", color: "#2747a6" },
+  { key: "verify", label: "Verifications", color: "#171717" },
   { key: "register", label: "Registrations", color: "#17794a" },
   { key: "lookup", label: "Lookups", color: "#9ca3af" },
 ];
 
 const tooltipStyle = {
-  border: "1px solid hsl(220 14% 89%)",
+  border: "1px solid hsl(0 0% 89%)",
   borderRadius: 6,
   boxShadow: "0 8px 24px -8px rgba(16,24,40,.18)",
   fontSize: 12,
@@ -243,10 +243,10 @@ export default function DashboardPage() {
                   <stop offset="100%" stopColor={SERIES[0].color} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="hsl(220 14% 92%)" vertical={false} />
-              <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={{ stroke: "hsl(220 14% 89%)" }} interval={4} tickMargin={8} />
+              <CartesianGrid stroke="hsl(0 0% 92%)" vertical={false} />
+              <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={{ stroke: "hsl(0 0% 89%)" }} interval={4} tickMargin={8} />
               <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} tickLine={false} axisLine={false} allowDecimals={false} width={48} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: "hsl(220 12% 80%)", strokeWidth: 1 }} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: "hsl(0 0% 80%)", strokeWidth: 1 }} />
               <Area type="monotone" dataKey="verify" name="Verifications" stroke={SERIES[0].color} fill="url(#gVerify)" strokeWidth={1.75} dot={false} activeDot={{ r: 3 }} />
               <Line type="monotone" dataKey="register" name="Registrations" stroke={SERIES[1].color} strokeWidth={1.75} dot={false} activeDot={{ r: 3 }} />
               <Line type="monotone" dataKey="lookup" name="Lookups" stroke={SERIES[2].color} strokeWidth={1.5} strokeDasharray="3 3" dot={false} activeDot={{ r: 3 }} />
